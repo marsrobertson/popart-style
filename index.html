@@ -1040,20 +1040,42 @@ small { color: var(--muted); font-size: 13px; }
   // ISO 8601 basic format in UTC, e.g. 20261106T143005Z (no colons, which file systems reject)
   const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '');
   // Save a canvas as PNG. `tiles` = the artwork it shows (counts toward taste); null for a wall poster.
-  // Free downloads carry a small credit in the bottom-right corner; paid prints never do.
-  const CREDIT = 'POPART.MONEYFROMTHEFUTURE.COM';
+  // Free downloads carry a discreet signature centred at the bottom: POPART big, moneyfromthefuture smaller,
+  // .com smallest, all on one baseline, tinted ~15% off the background it sits on. Paid prints never do.
   function credited(src) {
     const c = document.createElement('canvas');
     c.width = src.width; c.height = src.height;
     withCtx(c.getContext('2d'), () => {
       ctx.drawImage(src, 0, 0);
-      const fs = Math.max(11, Math.round(c.width * 0.014)), pad = Math.round(fs * 0.6);
-      setSmallFont(fs);
-      const sp = fs * 0.06, w = spacedWidth(CREDIT, sp), h = fs * 0.72;
-      const bx = c.width - w - pad * 2, by = c.height - h - pad * 2;
-      ctx.fillStyle = WHITE; ctx.fillRect(bx, by, w + pad * 2, h + pad * 2);
-      ctx.fillStyle = '#121212'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      drawSpaced(CREDIT, bx + pad, by + pad + h, sp);
+      const fs = Math.max(18, Math.round(Math.min(c.width, c.height) * 0.026));
+      const parts = [
+        { t: 'POPART', font: `${fs}px ${BIG_FONT}`, stretch: 'normal', sp: fs * 0.04 },
+        { t: 'moneyfromthefuture', font: `800 ${Math.round(fs * 0.5)}px ${SMALL_FONT}`, stretch: 'expanded', sp: fs * 0.01 },
+        { t: '.com', font: `800 ${Math.round(fs * 0.34)}px ${SMALL_FONT}`, stretch: 'expanded', sp: fs * 0.01 },
+      ];
+      const use = p => { ctx.font = p.font; if ('fontStretch' in ctx) ctx.fontStretch = p.stretch; };
+      const gap = fs * 0.12;
+      parts.forEach(p => { use(p); p.w = spacedWidth(p.t, p.sp); });
+      const total = parts.reduce((a, p) => a + p.w, 0) + gap * (parts.length - 1);
+      const base = c.height - Math.round(fs * 0.7), x0 = (c.width - total) / 2;
+      // draw the words as a mask, then tint each covered pixel 15% toward black (light ground) or white (dark),
+      // so the signature reads as a quiet shift of whatever colour it sits on, even across tile edges
+      const sx = Math.max(0, Math.floor(x0 - 2)), sy = Math.max(0, Math.floor(base - fs * 1.1)),
+            sw = Math.min(c.width - sx, Math.ceil(total + 4)), sh = Math.min(c.height - sy, Math.ceil(fs * 1.4));
+      const m = document.createElement('canvas'); m.width = sw; m.height = sh;
+      const mc = m.getContext('2d');
+      withCtx(mc, () => {
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+        let x = x0 - sx;
+        parts.forEach(p => { use(p); drawSpaced(p.t, x, base - sy, p.sp); x += p.w + gap; });
+      });
+      const mask = mc.getImageData(0, 0, sw, sh).data, img = ctx.getImageData(sx, sy, sw, sh), d = img.data, k = 0.15;
+      for (let i = 0; i < d.length; i += 4) {
+        const al = mask[i + 3] / 255; if (!al) continue;
+        const light = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) > 128;
+        for (let j = 0; j < 3; j++) { const v = d[i + j]; d[i + j] = v + al * ((light ? v * (1 - k) : v + (255 - v) * k) - v); }
+      }
+      ctx.putImageData(img, sx, sy);
       if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
     });
     return c;
