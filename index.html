@@ -1040,14 +1040,14 @@ small { color: var(--muted); font-size: 13px; }
   // ISO 8601 basic format in UTC, e.g. 20261106T143005Z (no colons, which file systems reject)
   const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '');
   // Save a canvas as PNG. `tiles` = the artwork it shows (counts toward taste); null for a wall poster.
-  // Free downloads carry a discreet signature centred at the bottom: POPART big, moneyfromthefuture smaller,
-  // .com smallest, all on one baseline, tinted ~15% off the background it sits on. Paid prints never do.
+  // Downloads and prints carry a discreet signature centred at the bottom: POPART big, moneyfromthefuture smaller,
+  // .com smallest, all on one baseline, tinted ~15% off the background it sits on. Paid prints carry it too.
   function credited(src) {
     const c = document.createElement('canvas');
     c.width = src.width; c.height = src.height;
     withCtx(c.getContext('2d'), () => {
       ctx.drawImage(src, 0, 0);
-      const fs = Math.max(18, Math.round(Math.min(c.width, c.height) * 0.026));
+      const fs = Math.max(9, Math.round(Math.min(c.width, c.height) * 0.026));
       const parts = [
         { t: 'POPART', font: `${fs}px ${BIG_FONT}`, stretch: 'normal', sp: fs * 0.04 },
         { t: 'moneyfromthefuture', font: `800 ${Math.round(fs * 0.5)}px ${SMALL_FONT}`, stretch: 'expanded', sp: fs * 0.01 },
@@ -1694,7 +1694,7 @@ small { color: var(--muted); font-size: 13px; }
   function posterThumb(s) {
     const key = s.w + 'x' + s.h;
     buying.posters = buying.posters || {};
-    return buying.posters[key] || (buying.posters[key] = jpegUnder(posterCanvas(s, 420), 70000));
+    return buying.posters[key] || (buying.posters[key] = jpegUnder(credited(posterCanvas(s, 420)), 70000));
   }
   async function uploadPrint(order, s) {
     const p = sheetOf(s), dpi = SHOP.printDpi || 150;
@@ -1707,8 +1707,9 @@ small { color: var(--muted); font-size: 13px; }
     g.imageSmoothingQuality = 'high';
     g.drawImage(art, 0, 0, W, H);
     art.width = art.height = 0;
-    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
-    c.width = c.height = 0; // let the browser free the memory
+    const signed = credited(c); c.width = c.height = 0;
+    const blob = await new Promise(res => signed.toBlob(res, 'image/jpeg', 0.92));
+    signed.width = signed.height = 0; // let the browser free the memory
     if (!blob) throw { code: 'unavailable' };
     const r = await fetch(`${SHOP.api}/order/${order.ref}/file`, { method: 'PUT', headers: { 'content-type': 'image/jpeg', 'x-order-key': order.key }, body: blob });
     if (!r.ok) throw { code: 'unavailable' };
