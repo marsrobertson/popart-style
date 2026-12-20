@@ -825,10 +825,44 @@ small { color: var(--muted); font-size: 13px; }
           if (state.mode === 'text') drawTextTile(x, cy, T, t, i);
           else drawQrTile(x, cy, T, t);
         }
+        if (r === n - 1) signTile(x, y, T, TH);
         ctx.restore();
       }
     }
     if (state.texture === 'grain') drawGrain(ox, oy, n * T, n * TH);
+  }
+
+  // The signature is part of the artwork: every tile on the bottom row carries it, one size, centred near the
+  // tile's foot, each letter 20% off whatever colour it sits on (darker on light, lighter on dark). Drawn before the
+  // grain, so the grain runs over it like the rest of the print.
+  const SIGNATURE = 'POPART.moneyfromthefuture.com';
+  function signTile(x, y, T, TH) {
+    const fs = Math.round(T * 0.03);
+    if (fs < 3) return; // too small to draw on tiny wall thumbnails
+    const sp = fs * 0.08;
+    const font = p => { p.font = `800 ${fs}px ${SMALL_FONT}`; if ('fontStretch' in p) p.fontStretch = 'expanded'; };
+    font(ctx);
+    const w = spacedWidth(SIGNATURE, sp);
+    const bx = Math.round(x + (T - w) / 2), base = Math.round(y + TH - fs * 1.6);
+    const sx = Math.max(0, Math.floor(bx - 2)), sy = Math.max(0, Math.floor(base - fs * 1.2)),
+          sw = Math.ceil(w + 4), sh = Math.ceil(fs * 1.6);
+    const m = document.createElement('canvas'); m.width = sw; m.height = sh;
+    const mc = m.getContext('2d');
+    withCtx(mc, () => {
+      font(ctx); ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      drawSpaced(SIGNATURE, bx - sx, base - sy, sp);
+    });
+    const k = 0.2;
+    try {
+      const mask = mc.getImageData(0, 0, sw, sh).data, img = ctx.getImageData(sx, sy, sw, sh), d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const al = mask[i + 3] / 255; if (!al) continue;
+        const light = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) > 128;
+        for (let j = 0; j < 3; j++) { const v = d[i + j]; d[i + j] = v + al * ((light ? v * (1 - k) : v + (255 - v) * k) - v); }
+      }
+      ctx.putImageData(img, sx, sy);
+    } catch (e) { /* a cross-origin photo blocks reading pixels: leave the tile unsigned rather than break the draw */ }
+    if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
   }
 
   function drawDots(x, y, T, bg, H = T) {
@@ -1062,27 +1096,8 @@ small { color: var(--muted); font-size: 13px; }
   // ISO 8601 basic format in UTC, e.g. 20261106T143005Z (no colons, which file systems reject)
   const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '');
   // Save a canvas as PNG. `tiles` = the artwork it shows (counts toward taste); null for a wall poster.
-  // Free downloads carry a small credit in the bottom-right corner; paid prints never do.
-  const CREDIT = 'POPART.MONEYFROMTHEFUTURE.COM';
-  function credited(src) {
-    const c = document.createElement('canvas');
-    c.width = src.width; c.height = src.height;
-    withCtx(c.getContext('2d'), () => {
-      ctx.drawImage(src, 0, 0);
-      const fs = Math.max(11, Math.round(c.width * 0.014)), pad = Math.round(fs * 0.6);
-      setSmallFont(fs);
-      const sp = fs * 0.06, w = spacedWidth(CREDIT, sp), h = fs * 0.72;
-      const bx = c.width - w - pad * 2, by = c.height - h - pad * 2;
-      ctx.fillStyle = WHITE; ctx.fillRect(bx, by, w + pad * 2, h + pad * 2);
-      ctx.fillStyle = '#121212'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      drawSpaced(CREDIT, bx + pad, by + pad + h, sp);
-      if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
-    });
-    return c;
-  }
   function saveCanvas(c, tiles, title) {
     if (tiles) recordChoice(tiles);
-    c = credited(c);
     c.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
