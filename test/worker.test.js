@@ -51,14 +51,20 @@ let ok = 0; const t = async (name, fn) => { await fn(); ok++; console.log('ok -'
 
 await t('shop info', async () => {
   const j = await (await call('/api/shop')).json();
-  assert.equal(j.live, true); assert.equal(j.test, true); assert.equal(j.sizes.length, 2); assert.equal(j.currency, 'EUR');
-  assert.deepEqual(j.currencies, ['EUR', 'GBP', 'USD']); assert.equal(j.sizes[1].prices.GBP, 52); assert.equal(j.sizes[1].h, 59.4);
+  assert.equal(j.live, true); assert.equal(j.test, true); assert.equal(j.sizes.length, 3); assert.equal(j.currency, 'EUR');
+  assert.deepEqual(j.currencies, ['EUR', 'GBP', 'USD']);
+  assert.equal(j.contact, 'marsxrobertson@gmail.com');
+  assert.ok(j.countries.includes('GB') && j.countries.includes('US') && j.countries.includes('CA'));
+  assert.equal(j.countries.includes('CH'), false);
+  const a2 = j.sizes.find(s => s.id === 'A2');
+  assert.equal(a2.prices.GBP, 40); assert.equal(a2.h, 59.4);
 });
 await t('currency guessed from country; test product only with ?test', async () => {
   assert.equal((await (await call('/api/shop', { headers: { 'cf-ipcountry': 'GB' } })).json()).currency, 'GBP');
   assert.equal((await (await call('/api/shop', { headers: { 'cf-ipcountry': 'US' } })).json()).currency, 'USD');
   assert.equal((await (await call('/api/shop', { headers: { 'cf-ipcountry': 'PL' } })).json()).currency, 'EUR');
-  assert.equal((await (await call('/api/shop?test=1')).json()).sizes.length, 2, 'wrong code: no test item');
+  assert.equal((await (await call('/api/shop', { headers: { 'cf-ipcountry': 'AU' } })).json()).country, 'AU');
+  assert.equal((await (await call('/api/shop?test=1')).json()).sizes.length, 3, 'wrong code: no test item');
   const j = await (await call('/api/shop?test=private-test-code-123')).json();
   assert.equal(j.sizes.at(-1).id, 'test'); assert.equal(j.sizes.at(-1).prices.EUR, 1);
 });
@@ -74,10 +80,10 @@ await t('creates order + checkout session with server price', async () => {
   assert.equal(r.status, 200);
   order = await r.json();
   assert.match(order.ref, /^PM-[2-9A-HJKMNP-Z]{6}$/);
-  assert.equal(order.price, 52); assert.equal(order.status, 'awaiting_payment');
+  assert.equal(order.price, 40); assert.equal(order.status, 'awaiting_payment');
   assert.ok(order.key.length > 20); assert.ok(order.url.startsWith('https://checkout.stripe.com/'));
   const p = [...sessions.values()][0].params;
-  assert.equal(p.get('line_items[0][price_data][unit_amount]'), '5200');
+  assert.equal(p.get('line_items[0][price_data][unit_amount]'), '4000');
   assert.equal(p.get('line_items[0][price_data][currency]'), 'gbp');
   assert.equal(p.get('client_reference_id'), order.ref);
   assert.equal(p.get('success_url'), `${base}/?order=${order.ref}&paid=1`);
@@ -94,9 +100,9 @@ await t('test order: 1 EUR, marked test', async () => {
   assert.equal(p.get('line_items[0][price_data][unit_amount]'), '100'); assert.equal(p.get('line_items[0][price_data][currency]'), 'eur');
   assert.equal(p.get('metadata[test]'), 'yes');
   const u = await (await post('/api/order', { size: 'A3', currency: 'USD', thumb })).json();
-  assert.equal(u.price, 45);
+  assert.equal(u.price, 32);
   const x = await (await post('/api/order', { size: 'A3', currency: 'JPY', thumb })).json();
-  assert.equal(x.currency, 'EUR'); assert.equal(x.price, 39); // unknown currency falls back to the default
+  assert.equal(x.currency, 'EUR'); assert.equal(x.price, 30); // unknown currency falls back to the default
 });
 await t('thumbnail is served as JPEG', async () => {
   const r = await call(`/api/thumb/${order.ref}.jpg`);

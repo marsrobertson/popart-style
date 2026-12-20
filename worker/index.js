@@ -79,7 +79,7 @@ async function route(request, env, url, ctx) {
 
 // ---------- shop ----------
 function shopInfo(request, env, url) {
-  const country = (request.cf && request.cf.country) || request.headers.get('cf-ipcountry') || '';
+  const country = ((request.cf && request.cf.country) || request.headers.get('cf-ipcountry') || '').toUpperCase();
   const guess = SHOP.countryCurrency[country] || SHOP.defaultCurrency;
   const sizes = isTester(env, url.searchParams.get('test')) ? [...SHOP.sizes, SHOP.testSize] : SHOP.sizes;
   return json({
@@ -87,6 +87,9 @@ function shopInfo(request, env, url) {
     currency: SHOP.currencies.includes(guess) ? guess : SHOP.defaultCurrency,
     sizes: sizes.map(({ id, label, w, h, prices }) => ({ id, label, w, h, prices })),
     shipping: SHOP.shipping,
+    countries: SHOP.countries,
+    country: /^[A-Z]{2}$/.test(country) ? country : '',
+    contact: SHOP.contact,
     printDpi: SHOP.printer.dpi,
     live: !!env.STRIPE_SECRET_KEY,
     test: /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || ''),

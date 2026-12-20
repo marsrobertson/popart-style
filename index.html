@@ -80,11 +80,11 @@ body {
 
 .stage { display: flex; justify-content: center; min-width: 0; }
 .stage-inner {
-  width: min(100%, max(320px, calc(100vh - 250px)));
+  width: min(100%, max(240px, calc((100vh - 250px) * 210 / 297)));
   display: flex; flex-direction: column; gap: 16px; min-width: 0;
 }
 .frame {
-  width: 100%; aspect-ratio: 1; max-width: 100%;
+  width: 100%; aspect-ratio: 210 / 297; max-width: 100%;
   border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--ink);
 }
 .frame { position: relative; }
@@ -230,8 +230,8 @@ small { color: var(--muted); font-size: 13px; }
 .sheet-head .btn { font-size: 16px; padding: 8px 12px; }
 .zoom-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #zoom-art {
-  display: block; justify-self: center; width: min(100%, calc(100vh - 320px)); min-width: 200px; max-width: 100%;
-  height: auto; aspect-ratio: 1; border: 3px solid var(--ink);
+  display: block; justify-self: center; width: min(100%, calc((100vh - 320px) * 210 / 297)); min-width: 160px; max-width: 100%;
+  height: auto; aspect-ratio: 210 / 297; border: 3px solid var(--ink);
 }
 .nav {
   font: 30px/1 var(--display); width: 40px; height: 64px; cursor: pointer;
@@ -254,6 +254,10 @@ small { color: var(--muted); font-size: 13px; }
   background-repeat: no-repeat; background-position: right 11px center;
 }
 .cur:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.field select.cur { width: 100%; }
+#ship-ask { z-index: 30; }
+#ship-ask p { margin: 0; font-weight: 650; }
+#ship-ask-mail { text-transform: none; letter-spacing: 0; font-family: var(--body); font-weight: 800; font-size: 18px; }
 .orders-btn b { font-weight: 400; background: var(--ink); color: var(--pop); padding: 0 7px; }
 .co { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .co-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -320,7 +324,7 @@ small { color: var(--muted); font-size: 13px; }
   <section class="stage" aria-label="Artwork">
     <div class="stage-inner">
       <div class="frame" id="frame">
-        <canvas id="art" width="1800" height="1800" role="img" aria-label="Pop art grid"></canvas>
+        <canvas id="art" width="1800" height="2546" role="img" aria-label="Pop art grid"></canvas>
         <div class="hits" id="hits"></div>
       </div>
       <div class="actions">
@@ -428,7 +432,7 @@ small { color: var(--muted); font-size: 13px; }
     </div>
     <div class="zoom-stage">
       <button id="zoom-prev" class="nav" type="button" aria-label="Previous artwork">‹</button>
-      <canvas id="zoom-art" width="1200" height="1200" role="img" aria-label="Zoomed artwork"></canvas>
+      <canvas id="zoom-art" width="1200" height="1697" role="img" aria-label="Zoomed artwork"></canvas>
       <button id="zoom-next" class="nav" type="button" aria-label="Next artwork">›</button>
     </div>
     <button id="zoom-buy" class="btn hot buy-big" type="button">Buy now</button>
@@ -470,7 +474,7 @@ small { color: var(--muted); font-size: 13px; }
           <rect x="40" y="89" width="9" height="18" fill="#121212"/><circle cx="44.5" cy="80" r="9" fill="#E8007D"/>
           <rect id="room-shadow" fill="#121212" opacity="0.28"/>
           <rect id="room-paper" fill="#fff"/>
-          <image id="room-art" preserveAspectRatio="none"/>
+          <image id="room-art" preserveAspectRatio="xMidYMid meet"/>
           <rect id="room-frame" fill="none" stroke="#121212" stroke-width="1.4"/>
         </svg>
         <small id="room-cap"></small>
@@ -478,6 +482,9 @@ small { color: var(--muted); font-size: 13px; }
       <div class="co-side">
         <span class="label">Print size</span>
         <div class="seg sizes" id="buy-sizes" role="radiogroup" aria-label="Print size"></div>
+        <label class="field" id="buy-country-field"><span>Ship to</span>
+          <select id="buy-country" class="cur" autocomplete="country"></select>
+        </label>
         <label class="field" id="buy-email-field"><span>Email</span>
           <input type="email" id="buy-email" autocomplete="email" placeholder="you@example.com" maxlength="120">
           <small>Saved with the order so the shop can reach you about it.</small></label>
@@ -510,6 +517,15 @@ small { color: var(--muted); font-size: 13px; }
         <button id="done-close" class="btn" type="button">Keep mixing</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="ship-ask" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ship-ask-title">
+    <h2 id="ship-ask-title">Shipping</h2>
+    <p>All is okay. We will get this print to you. Contact us directly, we want to spread the word.</p>
+    <a id="ship-ask-mail" class="btn hot" href="mailto:marsxrobertson@gmail.com">marsxrobertson@gmail.com</a>
+    <button id="ship-ask-close" class="btn" type="button">Close</button>
   </div>
 </div>
 
@@ -651,7 +667,8 @@ small { color: var(--muted); font-size: 13px; }
     zoom: $('zoom'), zoomArt: $('zoom-art'), zoomTitle: $('zoom-title'), zoomLock: $('zoom-lock'), zoomRoll: $('zoom-roll'),
     buy: $('buy'), buyImg: $('buy-img'), buyTitle: $('buy-title'), buyMsg: $('buy-msg'), buyGo: $('buy-go'),
     buyForm: $('buy-form'), buyDone: $('buy-done'), buySizes: $('buy-sizes'), buyTotal: $('buy-total'),
-    buyEmail: $('buy-email'), buyEmailField: $('buy-email-field'),
+    buyEmail: $('buy-email'), buyEmailField: $('buy-email-field'), buyCountry: $('buy-country'),
+    shipAsk: $('ship-ask'), shipMail: $('ship-ask-mail'),
     doneTitle: $('done-title'), doneSub: $('done-sub'), doneImg: $('done-img'), doneRef: $('done-ref'), doneItem: $('done-item'),
     doneTotal: $('done-total'), doneStatus: $('done-status'), doneDate: $('done-date'), donePay: $('done-pay'),
     doneNext: $('done-next'), doneSave: $('done-save'), doneCopy: $('done-copy'),
@@ -676,11 +693,15 @@ small { color: var(--muted); font-size: 13px; }
     currencies: ['EUR', 'GBP', 'USD'],
     currency: 'EUR', // picked on load: the visitor's own choice, else a guess from their country (server) or time zone
     sizes: [
-      // w × h: the paper in cm. The print fills it edge to edge (tiles stretch to the paper's shape).
-      { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 39, GBP: 35, USD: 45 }, payLink: '' },
-      { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 59, GBP: 52, USD: 65 }, payLink: '' },
+      // w × h: the paper in cm. The page is this same A shape, and the print fills the sheet.
+      { id: 'A4', label: 'A4 · 21×29.7 cm', w: 21, h: 29.7, prices: { EUR: 18, GBP: 15, USD: 20 }, payLink: '' },
+      { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 30, GBP: 25, USD: 32 }, payLink: '' },
+      { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 48, GBP: 40, USD: 52 }, payLink: '' },
     ],
     shipping: null, // { label, prices: { EUR: 0, ... } }, filled in by the order server
+    countries: ['GB', 'IE', 'FR', 'DE', 'NL', 'BE', 'LU', 'AT', 'ES', 'PT', 'IT', 'PL', 'CZ', 'DK', 'SE', 'FI', 'NO', 'US', 'CA'],
+    contact: 'marsxrobertson@gmail.com',
+    visitorCountry: '',
     // The order server (worker/index.js on Cloudflare). On load the page asks `${api}/shop`; if a server answers with
     // card payment on, its sizes and prices replace the ones above and Buy goes to Stripe Checkout. Where nothing answers
     // (GitHub Pages, claude.ai, a plain file) the page falls back to Payment Links or reservations. '' turns this off.
@@ -688,6 +709,7 @@ small { color: var(--muted); font-size: 13px; }
     api: '/api',
   };
   const SIZE = 1800;
+  const PAPER = 297 / 210; // ISO A sheet. A4, A3 and A2 are this same shape.
   const BIG_FONT = 'Anton, Impact, "Arial Narrow Bold", sans-serif';
   const SMALL_FONT = 'Archivo, "Helvetica Neue", Arial, sans-serif';
 
@@ -770,7 +792,7 @@ small { color: var(--muted); font-size: 13px; }
 
   // ---------- drawing ----------
   // Paint k×k artworks edge to edge onto canvas c, in whole-pixel tiles so edges stay crisp. `size` is the width;
-  // `ratio` = tile height / width: 1 on screen, taller for poster paper (A sizes are 1:1.414), where each tile
+  // `ratio` = tile height / width. Screen and print both use the A sheet (297/210). Each tile
   // keeps its design centred and its colour fills the extra height, so the print fills the sheet with no white gap.
   function paint(c, sets, k, size, ratio = 1) {
     const n = state.grid, T = Math.floor(size / (k * n)), TH = Math.round(T * ratio);
@@ -783,7 +805,7 @@ small { color: var(--muted); font-size: 13px; }
     });
   }
   function render() {
-    paint(canvas, state.wall === 1 ? [state.tiles] : state.cands, state.wall, SIZE);
+    paint(canvas, state.wall === 1 ? [state.tiles] : state.cands, state.wall, SIZE, PAPER);
     if (!els.zoom.hidden) renderZoom();
   }
   function drawArt(tiles, ox, oy, n, T, TH = T) {
@@ -1078,7 +1100,7 @@ small { color: var(--muted); font-size: 13px; }
   }
   function artworkCanvas(tiles, size = SIZE) {
     const c = document.createElement('canvas');
-    paint(c, [tiles], 1, size);
+    paint(c, [tiles], 1, size, PAPER);
     return c;
   }
   // Inside the claude.ai viewer, files go through its downloads capability; elsewhere a plain link click works.
@@ -1306,7 +1328,7 @@ small { color: var(--muted); font-size: 13px; }
   function renderZoom() {
     const n = state.wall * state.wall;
     if (state.wall === 1 || zoomIndex >= n) { closeZoom(); return; }
-    paint(els.zoomArt, [state.cands[zoomIndex]], 1, 1200);
+    paint(els.zoomArt, [state.cands[zoomIndex]], 1, 1200, PAPER);
     els.zoomTitle.textContent = `Artwork ${zoomIndex + 1} of ${n}`;
     const locked = state.candLocked.has(zoomIndex);
     els.zoomLock.textContent = locked ? 'Unlock' : 'Lock';
@@ -1405,6 +1427,58 @@ small { color: var(--muted); font-size: 13px; }
   }
   renderSizes();
   els.buySizes.addEventListener('change', syncCheckout);
+
+  // Old region codes that repeat a real country. UK must stay out: it is not GB, so a British buyer would be told we cannot ship.
+  const REGION_SKIP = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AN', 'BU', 'CS', 'DD', 'DY', 'FX', 'HV', 'NH', 'RH', 'SU', 'TP', 'UK', 'VD', 'YD', 'YU', 'ZR']);
+  function countryName(code) {
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; }
+    catch (e) { return code; }
+  }
+  function renderCountries() {
+    const sel = els.buyCountry;
+    const was = sel.value;
+    let names = null;
+    try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* very old browser: ship-to list only */ }
+    const codes = [];
+    if (names) {
+      for (let i = 65; i <= 90; i++) for (let j = 65; j <= 90; j++) {
+        const c = String.fromCharCode(i, j);
+        if (REGION_SKIP.has(c)) continue;
+        const n = names.of(c);
+        if (n && n !== c) codes.push(c);
+      }
+    }
+    for (const c of SHOP.countries) if (!codes.includes(c)) codes.push(c);
+    const opts = codes.map(c => ({ c, name: names ? (names.of(c) || c) : c }));
+    opts.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    const blank = document.createElement('option');
+    blank.value = ''; blank.textContent = 'Choose a country';
+    sel.replaceChildren(blank, ...opts.map(({ c, name }) => {
+      const o = document.createElement('option'); o.value = c; o.textContent = name; return o;
+    }));
+    const pick = was || SHOP.visitorCountry || '';
+    if (pick && opts.some(o => o.c === pick)) sel.value = pick;
+  }
+  function shipsTo(code) { return SHOP.countries.includes(code); }
+  function openShipAsk() {
+    const mail = SHOP.contact;
+    const where = els.buyCountry.value ? countryName(els.buyCountry.value) : '';
+    els.shipMail.href = 'mailto:' + mail + (where ? '?subject=' + encodeURIComponent('A print to ' + where) : '');
+    els.shipMail.textContent = mail;
+    els.shipAsk.hidden = false;
+    els.shipMail.focus();
+  }
+  function closeShipAsk() {
+    els.shipAsk.hidden = true;
+    if (!els.buy.hidden) els.buyCountry.focus();
+  }
+  renderCountries();
+  els.buyCountry.addEventListener('change', () => {
+    if (els.buyCountry.value && !shipsTo(els.buyCountry.value)) openShipAsk();
+    else if (!els.shipAsk.hidden) closeShipAsk();
+  });
+  els.shipAsk.addEventListener('click', e => { if (e.target === els.shipAsk) closeShipAsk(); });
+  $('ship-ask-close').addEventListener('click', closeShipAsk);
   try { els.buyEmail.value = localStorage.getItem(EMAIL_KEY) || ''; } catch (e) { /* storage blocked */ }
   els.buyEmail.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); els.buyGo.click(); } });
 
@@ -1413,7 +1487,7 @@ small { color: var(--muted); font-size: 13px; }
     buying.ref = newRef();
     if (els.buy.hidden) buyFocus = document.activeElement;
     const c = document.createElement('canvas');
-    if (order.kind === 'wall') paint(c, order.cands, order.k, 640); else paint(c, [order.tiles], 1, 480);
+    if (order.kind === 'wall') paint(c, order.cands, order.k, 640, PAPER); else paint(c, [order.tiles], 1, 480, PAPER);
     order.thumb = jpegUnder(c, 70000);
     order.posters = {};
     els.buyImg.src = order.thumb;
@@ -1423,6 +1497,7 @@ small { color: var(--muted); font-size: 13px; }
     syncCheckout();
     els.buy.hidden = false;
     (els.buyGo.hidden ? $('buy-save') : els.buyGo).focus();
+    if (els.buyCountry.value && !shipsTo(els.buyCountry.value)) openShipAsk();
   }
   function syncCheckout() {
     if (!buying || els.buyForm.hidden) return;
@@ -1450,6 +1525,7 @@ small { color: var(--muted); font-size: 13px; }
       : "Card payment isn't switched on yet, so nothing is charged. Reserve now and this exact artwork is saved with your order." + photo;
   }
   function closeBuy() {
+    els.shipAsk.hidden = true;
     els.buy.hidden = true;
     if (buyFocus && buyFocus.focus) buyFocus.focus();
   }
@@ -1486,6 +1562,13 @@ small { color: var(--muted); font-size: 13px; }
   }
   els.buyGo.addEventListener('click', async () => {
     const s = pickedSize(), pay = paysNow(s);
+    const shipTo = els.buyCountry.value;
+    if (!shipTo) {
+      els.buyMsg.textContent = 'Choose where to ship it.';
+      els.buyCountry.focus();
+      return;
+    }
+    if (!shipsTo(shipTo)) { openShipAsk(); return; }
     let email = '';
     if (!pay) {
       email = els.buyEmail.value.trim();
@@ -1659,14 +1742,15 @@ small { color: var(--muted); font-size: 13px; }
   }
   // The print file: the same artwork drawn again at print resolution (SHOP.printDpi, set by the server),
   // capped at 4096 px a side, the largest canvas iPhones can draw. Uploaded before payment, so a paid order always has it.
-  // The paper of a size in cm. The artwork fills it edge to edge: tiles stretch to the paper's shape (see paint).
+  // The paper of a size in cm. The artwork fills it, the same A shape as on the page.
   function sheetOf(s) {
     const w = s.w || parseFloat(s.id) || 29.7, h = s.h || w;
     return { w, h };
   }
   function posterCanvas(s, width) {
     const p = sheetOf(s), c = document.createElement('canvas');
-    if (buying.kind === 'wall') paint(c, buying.cands, buying.k, width, p.h / p.w); else paint(c, [buying.tiles], 1, width, p.h / p.w);
+    const ratio = p.h / p.w;
+    if (buying.kind === 'wall') paint(c, buying.cands, buying.k, width, ratio); else paint(c, [buying.tiles], 1, width, ratio);
     return c;
   }
   function posterThumb(s) {
@@ -1738,6 +1822,15 @@ small { color: var(--muted); font-size: 13px; }
       SHOP.currencies = curs;
       if (typeof j.printDpi === 'number' && j.printDpi >= 72 && j.printDpi <= 300) SHOP.printDpi = j.printDpi;
       if (j.shipping && typeof j.shipping.label === 'string') SHOP.shipping = { label: j.shipping.label.slice(0, 60), prices: table(j.shipping.prices) || {} };
+      if (Array.isArray(j.countries)) {
+        const list = j.countries.filter(c => /^[A-Z]{2}$/.test(c));
+        if (list.length) SHOP.countries = list;
+      }
+      if (typeof j.contact === 'string' && /^[^\s@]+@[^\s@]+$/.test(j.contact)) SHOP.contact = j.contact.slice(0, 80);
+      if (/^[A-Z]{2}$/.test(j.country || '')) SHOP.visitorCountry = j.country;
+      const hadCountry = els.buyCountry.value;
+      renderCountries();
+      if (!hadCountry && !els.buy.hidden && els.buyCountry.value && !shipsTo(els.buyCountry.value)) openShipAsk();
       setCurrency(savedCurrency() || j.currency, false);
       renderSizes();
       syncCheckout();
@@ -1809,6 +1902,7 @@ small { color: var(--muted); font-size: 13px; }
   const typing = el => el && el.matches && el.matches('input[type="text"], input[type="url"], input:not([type]), textarea');
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!els.shipAsk.hidden) { if (e.key === 'Escape') closeShipAsk(); return; }
     if (!els.modal.hidden) { if (e.key === 'Escape') closeModal(); return; }
     if (!els.buy.hidden) { if (e.key === 'Escape') closeBuy(); return; }
     if (!els.orders.hidden) { if (e.key === 'Escape') closeOrders(); return; }

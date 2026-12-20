@@ -7,9 +7,11 @@ export const SHOP = {
   productName: 'Pop Art Mixer print',
   // Standard poster paper, w × h in cm. The print fills the sheet edge to edge: each tile stretches to the paper's
   // shape with its design centred, and the print file is made at exactly this size.
+  // GBP is the ladder: 15, 25, 40. EUR and USD are that ladder at 1 GBP = 1.1926 EUR = 1.2774 USD, rounded up.
   sizes: [
-    { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 39, GBP: 35, USD: 45 } },
-    { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 59, GBP: 52, USD: 65 } },
+    { id: 'A4', label: 'A4 · 21×29.7 cm', w: 21, h: 29.7, prices: { EUR: 18, GBP: 15, USD: 20 } },
+    { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 30, GBP: 25, USD: 32 } },
+    { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 48, GBP: 40, USD: 52 } },
   ],
   // A real €1 / £1 / $1 payment for testing the whole flow in live mode. Hidden: it only appears on the private link
   // /?test=<TEST_KEY> (TEST_KEY is a Worker secret). Orders for it are marked test: true and are not printed.
@@ -17,7 +19,10 @@ export const SHOP = {
   // One flat delivery rate shown at checkout. 0 = free delivery.
   shipping: { label: 'Tracked delivery', prices: { EUR: 0, GBP: 0, USD: 0 } },
   // ISO country codes Stripe will accept a delivery address from. Check your printer ships to all of them.
-  countries: ['GB', 'IE', 'FR', 'DE', 'NL', 'BE', 'LU', 'AT', 'ES', 'PT', 'IT', 'PL', 'CZ', 'DK', 'SE', 'FI', 'NO', 'CH', 'US', 'CA'],
+  // Switzerland is off: its post is the dear one, and it would raise the euro price for everyone else.
+  countries: ['GB', 'IE', 'FR', 'DE', 'NL', 'BE', 'LU', 'AT', 'ES', 'PT', 'IT', 'PL', 'CZ', 'DK', 'SE', 'FI', 'NO', 'US', 'CA'],
+  // Shown when a buyer picks a country outside `countries`. Nothing is charged.
+  contact: 'marsxrobertson@gmail.com',
   // Visitor's country (from Cloudflare) → currency picked for them. Anyone can change it with the picker.
   countryCurrency: { GB: 'GBP', GG: 'GBP', JE: 'GBP', IM: 'GBP', US: 'USD', CA: 'USD', AU: 'USD', NZ: 'USD' },
   // Print on demand with Gelato (worker/printer.js). Needs the GELATO_API_KEY secret.
@@ -25,6 +30,7 @@ export const SHOP = {
     // Gelato product id per size: portrait poster, Premium matte paper (200 gsm uncoated). Built from Gelato's
     // published naming pattern; check they exist with GET /api/admin/gelato/check (see README).
     products: {
+      A4: 'flat_product_pf_a4_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver',
       A3: 'flat_product_pf_a3_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver',
       A2: 'flat_product_pf_a2_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver',
     },
