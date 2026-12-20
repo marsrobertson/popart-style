@@ -6,8 +6,8 @@
 <title>Pop Art Mixer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Press Random until the colours look good, then save it or buy the print. Pop art from your text, image or QR code.">
-<meta name="theme-color" content="#FFD60A">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='16' fill='%23E8007D'/%3E%3Crect x='16' width='16' height='16' fill='%23FFD60A'/%3E%3Crect y='16' width='16' height='16' fill='%2318C4E0'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%23151515'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='%23FFD60A'/%3E%3Ccircle cx='24' cy='8' r='4.6' fill='%232340FF'/%3E%3Ccircle cx='8' cy='24' r='4.6' fill='%23151515'/%3E%3Ccircle cx='24' cy='24' r='4.6' fill='%23E8007D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FF2BD6">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='r'%3E%3Crect width='32' height='32' rx='6'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='16' height='16' fill='%23FF2BD6'/%3E%3Crect x='16' width='16' height='16' fill='%230B0B14'/%3E%3Crect y='16' width='16' height='16' fill='%2339FF14'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%23FFFFFF'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23FFFFFF'/%3E%3Ccircle cx='24' cy='8' r='5' fill='%2339FF14'/%3E%3Ccircle cx='8' cy='24' r='5' fill='%23FF2BD6'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%230B0B14'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Link previews need full addresses. Change these four if the page is not hosted at this address. -->
 <meta property="og:type" content="website">
@@ -383,7 +383,7 @@ small { color: var(--muted); font-size: 13px; }
         <input type="radio" name="preset" id="p-riso" value="riso"><label for="p-riso">Riso</label>
         <input type="radio" name="preset" id="p-neon" value="neon"><label for="p-neon">Neon</label>
       </div>
-      <small id="preset-note">All 17 colours, mixed freely.</small>
+      <small id="preset-note">The house set: 17 picked inks, paired at random wherever they stay readable.</small>
     </div>
 
     <div class="two">
@@ -560,7 +560,7 @@ small { color: var(--muted); font-size: 13px; }
   };
   const KNOWN = new Set(Object.values(PRESETS).flat());
   const PRESET_NOTES = {
-    all: 'All 17 colours, mixed freely.',
+    all: 'The house set: 17 picked inks, paired at random wherever they stay readable.',
     warhol: 'Hot screen-print colours: pink, yellow, orange, turquoise, lilac.',
     riso: 'Risograph-style inks, a little softer, on off-white paper.',
     neon: 'Electric tube colours, often on near-black.',
