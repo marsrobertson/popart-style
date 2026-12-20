@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Press Random until the colours look good, then save it or buy the print. Pop art from your text, image or QR code.">
 <meta name="theme-color" content="#FF2BD6">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='r'%3E%3Crect width='32' height='32' rx='6'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='16' height='16' fill='%23FF2BD6'/%3E%3Crect x='16' width='16' height='16' fill='%230B0B14'/%3E%3Crect y='16' width='16' height='16' fill='%2339FF14'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%23FFFFFF'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23FFFFFF'/%3E%3Ccircle cx='24' cy='8' r='5' fill='%2339FF14'/%3E%3Ccircle cx='8' cy='24' r='5' fill='%23FF2BD6'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%230B0B14'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3CclipPath id='r'%3E%3Crect width='30' height='30' rx='5'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='10' height='10' fill='%23FF2BD6'/%3E%3Crect x='10' width='10' height='10' fill='%23FFF200'/%3E%3Crect x='20' width='10' height='10' fill='%2339FF14'/%3E%3Crect y='10' width='10' height='10' fill='%23FF5E00'/%3E%3Crect x='10' y='10' width='10' height='10' fill='%230B0B14'/%3E%3Crect x='20' y='10' width='10' height='10' fill='%2300F0FF'/%3E%3Crect y='20' width='10' height='10' fill='%23FFFFFF'/%3E%3Crect x='10' y='20' width='10' height='10' fill='%23B026FF'/%3E%3Crect x='20' y='20' width='10' height='10' fill='%232340FF'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Link previews need full addresses. Change these four if the page is not hosted at this address. -->
 <meta property="og:type" content="website">
@@ -575,6 +575,21 @@ small { color: var(--muted); font-size: 13px; }
     lumCache.set(h, L);
     return L;
   }
+  // OKLab: a colour space where straight-line distance roughly matches how different two colours look
+  const labCache = new Map();
+  function oklab(h) {
+    if (labCache.has(h)) return labCache.get(h);
+    const [r, g, b] = rgbOf(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const v = [0.2104542553 * l + 0.7936178 * m - 0.0040720468 * s,
+               1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+               0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+    labCache.set(h, v);
+    return v;
+  }
+  function labDist(a, b) { const x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }
   function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function hue(h) {
     const [r, g, b] = rgbOf(h).map(v => v / 255);
@@ -618,8 +633,13 @@ small { color: var(--muted); font-size: 13px; }
     if (!pool.length) pool = bgs.filter(usable);
     if (!pool.length) pool = colors.filter(usable);
     if (!pool.length) return { bg: '#FFD60A', ink: BLACK, mid: '#E8007D', small: BLACK, conn: 0 };
-    // Background first, then ink. Colours and pairs that people saved get picked more often.
-    const bg = pickWeighted(pool.map(c => [c, 1 + boost(taste.bgCounts.get(c))]));
+    // Background first, then ink. The background leans hard toward colours the grid is missing: each candidate is
+    // weighted by the cube of its distance (in OKLab, which tracks how different colours look) to the nearest
+    // background already placed, so the grid spreads across the spectrum instead of clumping. Colours and pairs
+    // that people saved still get picked more often.
+    const placed = [...avoid];
+    const spread = c => placed.length ? Math.pow(Math.min(...placed.map(u => labDist(c, u))), 3) + 1e-4 : 1;
+    const bg = pickWeighted(pool.map(c => [c, spread(c) * (1 + boost(taste.bgCounts.get(c)))]));
     const ink = pickWeighted(inksFor(mode, bg, colors).map(c => [c, 1 + boost(taste.counts.get(bg + '|' + c))]));
     const mids = colors.filter(c => c !== bg && c !== ink && popPair(c, bg) && popPair(c, ink));
     const mid = mids.length ? pick(mids) : (lum(bg) > 0.4 ? BLACK : WHITE);
