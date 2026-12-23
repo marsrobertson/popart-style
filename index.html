@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Press Random until the colours look good, then save it or buy the print. Pop art from your text, image or QR code.">
 <meta name="theme-color" content="#FF2BD6">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='r'%3E%3Crect width='32' height='32' rx='6'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='16' height='16' fill='%23FF2BD6'/%3E%3Crect x='16' width='16' height='16' fill='%23FFF200'/%3E%3Crect y='16' width='16' height='16' fill='%232340FF'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%2339FF14'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='r'%3E%3Crect width='32' height='32' rx='6'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='16' height='16' fill='%23FF1AD9'/%3E%3Crect x='16' width='16' height='16' fill='%23FFF000'/%3E%3Crect y='16' width='16' height='16' fill='%2300E5FF'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%2339FF14'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Link previews need full addresses. Change these four if the page is not hosted at this address. -->
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://popart.moneyfromthefuture.com/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A 3 by 3 grid of pop art tiles next to the words Pop Art Mixer">
+<meta property="og:image:alt" content="A 2 by 2 grid of neon pop art tiles next to the words Pop Art Mixer">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://popart.moneyfromthefuture.com/preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -390,8 +390,8 @@ small { color: var(--muted); font-size: 13px; }
       <div>
         <span class="label">Tiles</span>
         <div class="seg" role="radiogroup" aria-label="Grid size">
-          <input type="radio" name="grid" id="g2" value="2"><label for="g2">2×2</label>
-          <input type="radio" name="grid" id="g3" value="3" checked><label for="g3">3×3</label>
+          <input type="radio" name="grid" id="g2" value="2" checked><label for="g2">2×2</label>
+          <input type="radio" name="grid" id="g3" value="3"><label for="g3">3×3</label>
         </div>
       </div>
       <div>
@@ -733,7 +733,7 @@ small { color: var(--muted); font-size: 13px; }
   const BIG_FONT = 'Anton, Impact, "Arial Narrow Bold", sans-serif';
   const SMALL_FONT = 'Archivo, "Helvetica Neue", Arial, sans-serif';
 
-  const state = { mode: 'text', grid: 3, texture: 'grain', preset: 'all', wall: 1, tiles: [], cands: [], history: [], locked: new Set(), candLocked: new Set() };
+  const state = { mode: 'text', grid: 2, texture: 'grain', preset: 'all', wall: 1, tiles: [], cands: [], history: [], locked: new Set(), candLocked: new Set() };
   const picks = [];
 
   function freshTiles() {
