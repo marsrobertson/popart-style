@@ -23,6 +23,8 @@ export const SHOP = {
   countries: ['GB', 'IE', 'FR', 'DE', 'NL', 'BE', 'LU', 'AT', 'ES', 'PT', 'IT', 'PL', 'CZ', 'DK', 'SE', 'FI', 'NO', 'US', 'CA'],
   // Shown when a buyer picks a country outside `countries`. Nothing is charged.
   contact: 'marsxrobertson@gmail.com',
+  // Paid and shipped notes go here, and to the email the buyer typed at Stripe.
+  notify: 'moneyfromthefuture@gmail.com',
   // Visitor's country (from Cloudflare) → currency picked for them. Anyone can change it with the picker.
   countryCurrency: { GB: 'GBP', GG: 'GBP', JE: 'GBP', IM: 'GBP', US: 'USD', CA: 'USD', AU: 'USD', NZ: 'USD' },
   // Print on demand with Gelato (worker/printer.js). Needs the GELATO_API_KEY secret.

@@ -25,6 +25,7 @@
 
 import { SHOP } from './shop.js';
 import { sendToPrinter, gelatoWebhook, gelatoProducts, gelatoCheck } from './printer.js';
+import { mailOrder } from './mail.js';
 
 const REF_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const REF_RE = /^PM-[2-9A-HJKMNP-Z]{6}$/;
@@ -250,6 +251,7 @@ async function markPaid(env, order, s) {
     const v = await env.ORDERS.get(k + order.ref, k === 'print:' ? 'arrayBuffer' : 'text');
     if (v) await env.ORDERS.put(k + order.ref, v);
   }
+  await mailOrder(env, order, 'paid', saveOrder);
 }
 
 // Stripe-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t.body">. Rejects events older than 5 minutes.

@@ -11,6 +11,8 @@
     // Your KV namespace (from: npx wrangler kv namespace create ORDERS). Not a secret: useless without your Cloudflare login.
     { "binding": "ORDERS", "id": "71e37493449e4e6998aa16a74e2bd2ee" }
   ],
+  // Order emails (worker/mail.js), sent from orders@moneyfromthefuture.com.
+  "send_email": [{ "name": "EMAIL" }],
   "vars": {
     // Where buyers return after paying. Leave empty to use this Worker's own address.
     "SITE_URL": "https://popart.moneyfromthefuture.com"

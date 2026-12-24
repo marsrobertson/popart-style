@@ -7,6 +7,7 @@
 // Check the first real order in the Gelato dashboard before switching orderType from 'draft' to 'order'.
 
 import { SHOP } from './shop.js';
+import { mailOrder } from './mail.js';
 
 const GELATO_ORDERS = 'https://order.gelatoapis.com/v4/orders';
 const GELATO_PRODUCTS = 'https://product.gelatoapis.com/v3/catalogs';
@@ -66,16 +67,24 @@ export async function gelatoWebhook(request, env, key, { loadOrder, saveOrder, s
   const ref = e && (e.orderReferenceId || (e.order && e.order.orderReferenceId));
   const order = typeof ref === 'string' ? await loadOrder(env, ref) : null;
   if (!order) return { status: 200 }; // not ours, or a test ping
-  const fs = String(e.fulfillmentStatus || (e.order && e.order.fulfillmentStatus) || '').toLowerCase();
+  const fs = String(e.fulfillmentStatus || (e.order && e.order.fulfillmentStatus) || e.status || '').toLowerCase();
   const tracks = [];
-  for (const it of e.items || []) for (const f of it.fulfillments || []) tracks.push(f.trackingUrl || f.trackingCode);
-  const tracking = tracks.find(t => typeof t === 'string' && t);
-  if (['shipped', 'in_transit', 'delivered'].includes(fs)) order.status = 'shipped';
+  const push = v => { if (typeof v === 'string' && v) tracks.push(v); };
+  // order_item_tracking_code_updated puts the link on the event itself. Status events nest it under items.
+  push(e.trackingUrl); push(e.trackingCode);
+  for (const it of e.items || []) {
+    push(it.trackingUrl); push(it.trackingCode);
+    for (const f of it.fulfillments || []) push(f.trackingUrl || f.trackingCode);
+  }
+  for (const p of ((e.shipment || {}).packages) || []) push(p.trackingUrl || p.trackingCode);
+  const tracking = tracks.find(t => t.startsWith('http')) || tracks[0];
+  if (['shipped', 'in_transit', 'delivered'].includes(fs) || (e.event === 'order_item_tracking_code_updated' && tracking)) order.status = 'shipped';
   else if (['printed', 'in_production', 'passed', 'created', 'uploading'].includes(fs) && order.status === 'paid') order.status = 'printing';
   else if (['canceled', 'cancelled', 'failed'].includes(fs)) order.note = 'Gelato: ' + fs;
   if (tracking) order.tracking = tracking.slice(0, 300);
   order.print = { ...(order.print || {}), gelatoStatus: fs || null, updated: Date.now() };
   await saveOrder(env, order);
+  if (order.status === 'shipped') await mailOrder(env, order, 'shipped', saveOrder);
   return { status: 200 };
 }
 

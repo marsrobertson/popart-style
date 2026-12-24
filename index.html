@@ -1645,7 +1645,7 @@ small { color: var(--muted); font-size: 13px; }
       : order.status === 'paid' ? 'Paid. Thank you!' : statusLabel(order.status);
     els.doneSub.textContent = url ? 'Your artwork is saved. Nothing is charged until you pay.'
       : order.status === 'reserved' ? 'Nothing has been charged.'
-      : order.status === 'paid' ? 'Your print is in the queue. Stripe has emailed your receipt.'
+      : order.status === 'paid' ? 'Your print is in the queue. A confirmation is on its way to the email you typed at payment.'
       : order.status === 'shipped' && order.tracking ? 'Tracking: ' + order.tracking : '';
     els.donePay.target = server ? '_self' : '_blank';
     els.doneImg.src = order.thumb;
@@ -1657,9 +1657,9 @@ small { color: var(--muted); font-size: 13px; }
     els.doneDate.textContent = order.at ? new Date(order.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     els.donePay.hidden = !url;
     if (url) { els.donePay.href = url; els.donePay.textContent = `Pay ${money(order.price, order.currency)}`; }
-    els.doneNext.textContent = url && server ? 'Payment is handled by Stripe, which emails your receipt. You come back here afterwards.'
-      : url ? 'Payment opens in a new tab and is handled by Stripe, which emails your receipt. Keep the reference in case you need to ask about this order.'
-      : server && order.status === 'paid' ? 'Keep the reference in case you need to ask about this order. It is also listed under Orders on this device.'
+    els.doneNext.textContent = url && server ? 'Payment is handled by Stripe. You come back here afterwards, and a confirmation goes to the email you type there.'
+      : url ? 'Payment opens in a new tab and is handled by Stripe. A confirmation goes to the email you type there. Keep the reference in case you need to ask about this order.'
+      : server && order.status === 'paid' ? 'A confirmation goes to the email you typed at payment. The reference is also under Orders on this device.'
       : order.status === 'reserved' ? (order.email
           ? "Card payment isn't switched on yet. Your email is saved with the order so the shop can contact you when this print can be paid for and made."
           : "Card payment isn't switched on yet. Keep the reference so the shop can find this order.")
