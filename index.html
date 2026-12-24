@@ -70,7 +70,6 @@ body {
   border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
   padding: 0 0.14em; display: inline-block; transform: rotate(-2deg);
 }
-.tag { margin: 0; font-weight: 650; color: var(--muted); font-size: 16px; }
 
 .app {
   display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px;
@@ -246,7 +245,7 @@ small { color: var(--muted); font-size: 13px; }
 .words { background: var(--paper); }
 .words label { flex: 1 0 auto; white-space: nowrap; padding-inline: 12px; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-@media (max-width: 760px) { .top .tag { order: 3; flex-basis: 100%; } .top .words { order: 4; flex-basis: 100%; } }
+@media (max-width: 760px) { .top .words { order: 4; flex-basis: 100%; } }
 .orders-btn { font-size: 16px; padding: 8px 12px; }
 .cur {
   font: 400 17px var(--display); letter-spacing: 0.05em; color: var(--ink); background-color: var(--paper);
@@ -315,7 +314,6 @@ small { color: var(--muted); font-size: 13px; }
 
 <header class="top">
   <h1 class="logo">POP ART <mark>MIXER</mark></h1>
-  <p class="tag">Press random until it looks good. Then download it or buy the print.</p>
   <div class="seg words" role="radiogroup" aria-label="Words">
     <input type="radio" name="words" id="w-art" value="art" checked><label for="w-art">Art / Marketing</label>
     <input type="radio" name="words" id="w-love" value="love"><label for="w-love">Love / Sex</label>
