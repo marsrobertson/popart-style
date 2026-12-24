@@ -243,8 +243,10 @@ small { color: var(--muted); font-size: 13px; }
 .row4 .btn { font-size: 17px; padding-inline: 6px; }
 @media (max-width: 480px) { .row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nav { width: 32px; } }
 .buy-msg { margin: 0; font-weight: 600; }
+.words { background: var(--paper); }
+.words label { flex: 1 0 auto; white-space: nowrap; padding-inline: 12px; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-@media (max-width: 760px) { .top .tag { order: 3; flex-basis: 100%; } }
+@media (max-width: 760px) { .top .tag { order: 3; flex-basis: 100%; } .top .words { order: 4; flex-basis: 100%; } }
 .orders-btn { font-size: 16px; padding: 8px 12px; }
 .cur {
   font: 400 17px var(--display); letter-spacing: 0.05em; color: var(--ink); background-color: var(--paper);
@@ -314,6 +316,10 @@ small { color: var(--muted); font-size: 13px; }
 <header class="top">
   <h1 class="logo">POP ART <mark>MIXER</mark></h1>
   <p class="tag">Press random until it looks good. Then download it or buy the print.</p>
+  <div class="seg words" role="radiogroup" aria-label="Words">
+    <input type="radio" name="words" id="w-art" value="art" checked><label for="w-art">Art / Marketing</label>
+    <input type="radio" name="words" id="w-love" value="love"><label for="w-love">Love / Sex</label>
+  </div>
   <div class="top-right">
     <button id="orders-open" class="btn orders-btn" type="button" hidden>Orders <b id="orders-n">0</b></button>
     <select id="currency" class="cur" aria-label="Currency"></select>
@@ -1190,7 +1196,25 @@ small { color: var(--muted); font-size: 13px; }
   function syncMode() {
     document.querySelectorAll('[data-mode]').forEach(g => { g.hidden = g.dataset.mode !== state.mode; });
     $('m-' + state.mode).checked = true;
+    syncWords();
   }
+  // the header switch: ready-made word sets. Swap is on, so each artwork says it both ways round.
+  const WORDS = {
+    art: { top: 'Art', mid: 'is part of | is', bot: 'Marketing' },
+    love: { top: 'Love', mid: 'is part of', bot: 'Sex' },
+  };
+  // lit only while the artwork really shows that set, so custom text, images and QR codes light neither
+  function syncWords() {
+    for (const [k, w] of Object.entries(WORDS)) {
+      $('w-' + k).checked = state.mode === 'text' && ['top', 'mid', 'bot'].every(f => els[f].value === w[f]);
+    }
+  }
+  document.querySelectorAll('input[name="words"]').forEach(r => r.addEventListener('change', () => {
+    const w = WORDS[r.value];
+    els.top.value = w.top; els.mid.value = w.mid; els.bot.value = w.bot; els.swap.checked = true;
+    setMode('text');
+  }));
+  [els.top, els.mid, els.bot].forEach(el => el.addEventListener('input', syncWords));
   function syncPreset() {
     $('p-' + state.preset).checked = true;
     $('preset-note').textContent = PRESET_NOTES[state.preset];
@@ -1958,6 +1982,7 @@ small { color: var(--muted); font-size: 13px; }
   // ---------- start ----------
   loadLocal();
   renderTaste();
+  syncWords(); // browsers can restore typed text on reload
   state.tiles = freshTiles();
   renderHits();
   render();
