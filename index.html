@@ -100,6 +100,17 @@ body {
 .hit:hover .lock, .lock:focus-visible, .hit.locked .lock { opacity: 1; }
 .hit.locked .lock { background: var(--pop); }
 .lock:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+/* the small words: click them, or the turn icon beside the lock, to cycle the options; colours stay */
+.lock.turn { right: 50px; }
+@media (max-width: 480px) { .lock { width: 28px; height: 28px; padding: 4px; top: 5px; right: 5px; } .lock.turn { right: 39px; } }
+.word {
+  position: absolute; transform: translateY(-50%); height: 36px; margin-left: -8px; padding: 0;
+  border: 0; background: none; cursor: pointer;
+}
+.word::after { content: ""; position: absolute; inset: 6px 0; border: 2px dashed currentColor; opacity: 0; }
+.word:hover::after { opacity: 1; }
+.word:focus-visible { outline: 3px solid var(--hot); }
+.hit:has(.word:hover) .turn { background: var(--pop); }
 .lock.nudge { animation: nudge 0.32s ease; }
 .hit.cand { position: absolute; container-type: size; cursor: zoom-in; }
 .hit.cand:hover, .hit.cand:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--hot), inset 0 0 0 7px var(--paper); }
@@ -151,6 +162,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .btn.hot { background: var(--hot); color: var(--paper); }
 .btn.go { background: var(--go); color: var(--ink); }
 
+@media (max-width: 480px) { .actions .btn { padding-inline: 8px; font-size: 18px; } .actions .btn.big { font-size: 24px; } }
 .hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 kbd {
   font-family: var(--body); font-weight: 800; font-size: 11px; text-transform: uppercase;
@@ -337,7 +349,7 @@ small { color: var(--muted); font-size: 13px; }
         <button id="save" class="btn" type="button">Download</button>
         <button id="buy-main" class="btn go" type="button">Buy now</button>
       </div>
-      <p class="hint"><kbd>Space</kbd> random &nbsp;·&nbsp; click a tile to re-roll it &nbsp;·&nbsp; lock icon keeps a tile &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> compare &nbsp;·&nbsp; <kbd>Z</kbd> back &nbsp;·&nbsp; <kbd>D</kbd> download</p>
+      <p class="hint"><kbd>Space</kbd> random &nbsp;·&nbsp; click a tile to re-roll it &nbsp;·&nbsp; click its small words to switch them &nbsp;·&nbsp; lock icon keeps a tile &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> compare &nbsp;·&nbsp; <kbd>Z</kbd> back &nbsp;·&nbsp; <kbd>D</kbd> download</p>
       <div class="picks" id="picks" hidden>
         <h2>Your picks</h2>
         <div class="strip" id="strip"></div>
@@ -357,8 +369,8 @@ small { color: var(--muted); font-size: 13px; }
 
     <div class="group" data-mode="text">
       <label class="field"><span>Big line 1</span><input type="text" id="t-top" value="Art" maxlength="40" autocomplete="off"></label>
-      <label class="field"><span>Small line</span><input type="text" id="t-mid" value="is part of | is" maxlength="60" autocomplete="off">
-        <small>Put <b>|</b> between options. Each tile picks one.</small></label>
+      <label class="field"><span>Small line</span><input type="text" id="t-mid" value="is part of | is | consists of" maxlength="60" autocomplete="off">
+        <small>Put <b>|</b> between options. Click the small words on a tile to switch.</small></label>
       <label class="field"><span>Big line 2</span><input type="text" id="t-bot" value="Marketing" maxlength="40" autocomplete="off"></label>
       <label class="check"><input type="checkbox" id="t-swap" checked> Swap the big lines on every other tile</label>
     </div>
@@ -829,7 +841,11 @@ small { color: var(--muted); font-size: 13px; }
     });
   }
   function render() {
+    smallBoxes = state.wall === 1 ? [] : null;
     paint(canvas, state.wall === 1 ? [state.tiles] : state.cands, state.wall, SIZE, PAPER);
+    wordBoxes = smallBoxes || [];
+    smallBoxes = null;
+    placeWords();
     if (!els.zoom.hidden) renderZoom();
   }
   function drawArt(tiles, ox, oy, n, T, TH = T) {
@@ -940,11 +956,14 @@ small { color: var(--muted); font-size: 13px; }
     if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   }
 
+  const smallOptions = () => els.mid.value.split('|').map(s => s.trim()).filter(Boolean);
+  let smallBoxes = null; // while the on-screen artwork is painted: where each tile's small line landed
+  let wordBoxes = []; // the same, kept for the switch buttons
   function drawTextTile(x, y, T, t, i) {
     let a = els.top.value.trim().toUpperCase();
     let b = els.bot.value.trim().toUpperCase();
     if (els.swap.checked && i % 2 === 1) [a, b] = [b, a];
-    const opts = els.mid.value.split('|').map(s => s.trim()).filter(Boolean);
+    const opts = smallOptions();
     const small = opts.length ? opts[t.conn % opts.length].toUpperCase() : '';
 
     const padX = Math.round(T * 0.095), maxW = T - padX * 2;
@@ -983,6 +1002,7 @@ small { color: var(--muted); font-size: 13px; }
         setSmallFont(ss);
         ctx.fillStyle = t.small;
         drawSpaced(it.text, x + padX, base, sp);
+        if (smallBoxes) smallBoxes[i] = { x: x + padX, y: base - it.h / 2, w: Math.min(sw, maxW) };
       }
       cy = base + gap;
     }
@@ -1198,8 +1218,8 @@ small { color: var(--muted); font-size: 13px; }
   }
   // the header switch: ready-made word sets. Swap is on, so each artwork says it both ways round.
   const WORDS = {
-    art: { top: 'Art', mid: 'is part of | is', bot: 'Marketing' },
-    love: { top: 'Love', mid: 'is part of', bot: 'Sex' },
+    art: { top: 'Art', mid: 'is part of | is | consists of', bot: 'Marketing' },
+    love: { top: 'Love', mid: 'is part of | is | consists of', bot: 'Sex' },
   };
   // lit only while the artwork really shows that set, so custom text, images and QR codes light neither
   function syncWords() {
@@ -1288,6 +1308,7 @@ small { color: var(--muted); font-size: 13px; }
   els.modal.addEventListener('click', e => { if (e.target === els.modal) closeModal(); });
 
   const LOCK_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.7-1.8" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4" y="11" width="16" height="10" fill="currentColor"/></svg>';
+  const ICON_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20.5 2.5v7h-7z" fill="currentColor"/></svg>';
   const ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="8" cy="8" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="16" cy="16" r="1.9" fill="currentColor"/></svg>';
   const ICON_ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M14.6 14.6L21 21" stroke="currentColor" stroke-width="3.2"/></svg>';
   const ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-5L15.5 4.7l3.8 3.8L9 18.8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -1339,14 +1360,51 @@ small { color: var(--muted); font-size: 13px; }
       b.setAttribute('aria-label', `${locked ? 'Unlock' : 'Lock'} tile ${i + 1}`);
       b.title = locked ? 'Unlock: Random can change this tile again' : 'Lock: Random keeps this tile';
       b.addEventListener('click', e => { e.stopPropagation(); toggleLock(i); });
+      const w = document.createElement('button');
+      w.type = 'button';
+      w.className = 'word';
+      w.hidden = true;
+      w.title = 'Switch the small words';
+      const turn = document.createElement('button'); // same action, for touch screens where nothing hovers
+      turn.type = 'button';
+      turn.className = 'lock turn';
+      turn.hidden = true;
+      turn.title = w.title;
+      turn.setAttribute('aria-label', `Switch the small words on tile ${i + 1}`);
+      turn.innerHTML = ICON_TURN;
+      for (const el of [w, turn]) el.addEventListener('click', e => { e.stopPropagation(); nextWord(i); });
       cell.addEventListener('click', () => rerollTile(i));
-      cell.appendChild(b);
+      cell.append(b, w, turn);
       return cell;
     }));
+  }
+  // lay each tile's switch button over its small line, wherever the text ended up
+  function placeWords() {
+    const n = state.grid, opts = smallOptions();
+    const W = canvas.width / n, H = canvas.height / n;
+    els.hits.querySelectorAll('.word').forEach((b, i) => {
+      const box = wordBoxes[i];
+      b.hidden = b.nextElementSibling.hidden = !box || opts.length < 2;
+      if (b.hidden) return;
+      const left = (box.x - (i % n) * W) * 100 / W;
+      b.style.left = left + '%';
+      b.style.top = (box.y - Math.floor(i / n) * H) * 100 / H + '%';
+      b.style.width = `calc(${box.w * 100 / W}% + 16px)`;
+      b.style.color = state.tiles[i].small;
+      b.setAttribute('aria-label', `Tile ${i + 1} says “${opts[state.tiles[i].conn % opts.length]}”. Switch the small words`);
+    });
+  }
+  function nextWord(i) {
+    const len = smallOptions().length, t = state.tiles[i];
+    if (len < 2 || !t) return;
+    snapshot();
+    t.conn = (t.conn % len + 1) % len;
+    render();
   }
   function toggleLock(i) {
     if (state.locked.has(i)) state.locked.delete(i); else state.locked.add(i);
     renderHits();
+    placeWords();
     const b = els.hits.children[i] && els.hits.children[i].querySelector('.lock');
     if (b) b.focus();
   }
