@@ -643,7 +643,7 @@ small { color: var(--muted); font-size: 13px; }
 
 <!-- a copy of config.json: edit that file, then run `npm run config` -->
 <script type="application/json" id="config">
-{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[4,9],"openSeconds":0.68,"passSeconds":1.15,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
+{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[4,9],"openSeconds":0.68,"passSeconds":1.15,"pullReach":210,"pullStrength":700,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
 </script>
 <script>
 (() => {
@@ -2442,32 +2442,71 @@ small { color: var(--muted); font-size: 13px; }
   }
   const OPEN = HOLES.openSeconds, PASS = HOLES.passSeconds; // seconds: the hole opens, someone passes through, the hole closes
   const middle = m => [m.x + 56 * m.k * m.scale, m.y + 45 * m.k * m.scale];
+  // 'in': opens beside someone and pulls everyone near it; whoever gets to the middle is gone.
+  // 'out': somebody new comes out, and the others are blown back a little to make room.
   function openHole(m, dir, then) {
     const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(...HOLES.size)), el = document.createElement('canvas'); // every portal has its own size
     const size = rim * 100 / 46; // the canvas leaves room for the glow
     el.className = 'portal'; el.width = el.height = Math.round(size * Math.min(2, devicePixelRatio || 1));
     el.style.cssText = `width: ${size}px; height: ${size}px; margin: ${-size / 2}px 0 0 ${-size / 2}px`;
-    const hole = { el, pen: el.getContext('2d'), art: newPortalArt(), m, dir, then, t: 0, x: Math.max(rim, Math.min(m.wide - rim, mx)), y: Math.max(rim, Math.min(m.high - rim, my)) };
+    let side = Math.random() < 0.5 ? -1 : 1;
+    const away = dir === 'in' ? rim + rand(20, 60) * m.k : 0;
+    if (mx + side * away < rim || mx + side * away > m.wide - rim) side = -side;
+    const hole = { el, pen: el.getContext('2d'), art: newPortalArt(), dir, rim, t: 0, wide: 0, shut: OPEN + PASS, taken: 0,
+      due: dir === 'in' ? m : null, then, riders: [], x: Math.max(rim, Math.min(m.wide - rim, mx + side * away)), y: Math.max(rim, Math.min(m.high - rim, my)) };
     $('march').appendChild(el);
     portals.push(hole);
-    m.warp = { fromX: mx, fromY: my, x: mx, y: my, size: dir === 'in' ? 1 : 0, spin: 0 };
+    if (dir === 'out') ride(hole, m, OPEN);
     runHole(hole, 0);
   }
+  function ride(h, m, start) {
+    const [x, y] = middle(m);
+    m.warp = { fromX: x, fromY: y, x, y, size: h.dir === 'in' ? 1 : 0, spin: 0 };
+    h.riders.push({ m, start });
+    h.shut = Math.max(h.shut, start + RIDE); // stays open until everyone is through
+  }
+  const RIDE = 0.8;
   function runHole(h, dt) {
     h.t += dt;
-    const m = h.m, p = Math.max(0, Math.min(1, (h.t - OPEN) / PASS)), open = Math.min(1, h.t / OPEN, Math.max(0, (OPEN * 2 + PASS - h.t) / OPEN)), wide = open * open * (3 - 2 * open);
+    const open = Math.min(1, h.t / OPEN, Math.max(0, (h.shut + OPEN - h.t) / OPEN)), wide = h.wide = open * open * (3 - 2 * open);
     h.el.style.opacity = wide.toFixed(3); // fades in as it opens, fades out as it closes
     h.el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${wide.toFixed(3)})`;
     drawPortal(h, dt);
-    if (m && m.warp) {
-      const q = h.dir === 'in' ? p * p : (1 - p) * (1 - p), w = m.warp; // 0 = free, 1 = inside the hole
-      w.size = 1 - q; w.spin = q * 5 * m.side; w.x = w.fromX + (h.x - w.fromX) * Math.min(1, q * 1.6); w.y = w.fromY + (h.y - w.fromY) * Math.min(1, q * 1.6);
-      if (p === 1) {
-        m.warp = null; h.m = null;
-        if (h.dir === 'in') { m.el.remove(); crowd = crowd.filter(o => o !== m); if (h.then) h.then(); }
+    if (h.dir === 'in' && h.t > OPEN * 0.6 && h.t < h.shut) {
+      for (const m of crowd) {
+        if (m.warp) continue;
+        const [x, y] = middle(m), due = m === h.due;
+        // close enough: gone. At most two extra each time (one on a phone), so the street never empties.
+        if (due ? Math.hypot(x - h.x, y - h.y) < h.rim * 0.7 || h.t > h.shut - RIDE : h.taken < (base < 8 ? 1 : 2) && Math.hypot(x - h.x, y - h.y) < h.rim * 0.7) {
+          if (due) h.due = null; else h.taken++;
+          ride(h, m, h.t); if (due) h.main = m;
+        }
       }
     }
-    if (h.t >= OPEN * 2 + PASS) { h.el.remove(); portals = portals.filter(o => o !== h); }
+    for (const rider of [...h.riders]) {
+      const { m } = rider, w = m.warp, p = Math.max(0, Math.min(1, (h.t - rider.start) / RIDE));
+      const q = h.dir === 'in' ? p * p : (1 - p) * (1 - p); // 0 = free, 1 = inside the portal
+      w.size = 1 - q; w.spin = q * 5 * m.side; w.x = w.fromX + (h.x - w.fromX) * Math.min(1, q * 1.6); w.y = w.fromY + (h.y - w.fromY) * Math.min(1, q * 1.6);
+      if (p < 1) continue;
+      h.riders.splice(h.riders.indexOf(rider), 1);
+      m.warp = null;
+      if (h.dir === 'in') { m.el.remove(); crowd = crowd.filter(o => o !== m); if (m === h.main && h.then) h.then(); }
+    }
+    if (h.t >= h.shut + OPEN) { h.el.remove(); portals = portals.filter(o => o !== h); }
+    if (crowd.length < base - 1) nextPortal = Math.min(nextPortal, 1); // too many gone: bring someone back soon
+  }
+  // The pull on one animal right now: stronger closer in, with a little sideways swirl. Returns 0..1, how much it is held.
+  function gravity(m, dt) {
+    let held = 0;
+    for (const h of portals) {
+      const [x, y] = middle(m), dx = h.x - x, dy = h.y - y, far = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - far / (HOLES.pullReach * m.k)) * h.wide;
+      const force = near && (h.dir === 'in' ? HOLES.pullStrength * (m === h.due ? 1 : 0.8) : -HOLES.pullStrength * 0.35) * (0.35 + near) * m.k;
+      if (!force) continue;
+      const swirl = h.dir === 'in' ? 0.25 : 0;
+      m.vx += (dx - dy * swirl) / far * force * dt; m.vy += (dy + dx * swirl) / far * force * dt;
+      if (h.dir === 'in') held = Math.max(held, Math.min(1, near * 2.5));
+    }
+    return held;
   }
   // Someone leaves, someone arrives, or someone jumps to another spot. The crowd stays within one of its usual size.
   function portalTime() {
@@ -2495,7 +2534,8 @@ small { color: var(--muted); font-size: 13px; }
     for (const m of crowd) {
       if (!m.warp) {
         if ((m.next -= dt) <= 0) rethink(m);
-        const ease = Math.min(1, dt * (Math.hypot(m.vx, m.vy) > 130 ? 1.7 : 4)); // a kicked one slides a while before it calms down
+        const held = gravity(m, dt); // caught in a pull, its own plans count for less
+        const ease = (1 - 0.8 * held) * Math.min(1, dt * (Math.hypot(m.vx, m.vy) > 130 ? 1.7 : 4)); // a kicked one slides a while before it calms down
         m.vx += (m.goX - m.vx) * ease; m.vy += (m.goY - m.vy) * ease;
         m.x += m.vx * dt; m.y += m.vy * dt;
       }

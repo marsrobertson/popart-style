@@ -26,7 +26,7 @@
     "spacing": 1.2,
     "vary": { "size": 0.1, "signX": 3, "signY": 2, "signAngle": 6, "stick": 0.25, "step": 0.25 },
     "glove": { "on": true, "size": 64 },
-    "portals": { "everySeconds": [4, 9], "openSeconds": 0.68, "passSeconds": 1.15, "size": [0.95, 1.5] },
+    "portals": { "everySeconds": [4, 9], "openSeconds": 0.68, "passSeconds": 1.15, "pullReach": 210, "pullStrength": 700, "size": [0.95, 1.5] },
     "animals": {
       "flamingo": {
         "on": true, "pace": 40, "beat": 4.6, "bob": 2, "tilt": 2,
