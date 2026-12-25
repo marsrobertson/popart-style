@@ -430,7 +430,7 @@ small { color: var(--muted); font-size: 13px; }
       <label class="field"><span>Small line</span><input type="text" id="t-mid" value="is part of | is | consists of" maxlength="60" autocomplete="off">
         <small>Put <b>|</b> between options. Click the small words on a tile to switch.</small></label>
       <label class="field"><span>Big line 2</span><input type="text" id="t-bot" value="Marketing" maxlength="40" autocomplete="off"></label>
-      <label class="check"><input type="checkbox" id="t-swap" checked> Swap the big lines on every other tile</label>
+      <label class="check"><input type="checkbox" id="t-swap" checked> Swap the big lines in a cross pattern</label>
     </div>
 
     <div class="group" data-mode="image" hidden>
@@ -1088,7 +1088,8 @@ small { color: var(--muted); font-size: 13px; }
   function drawTextTile(x, y, T, t, i) {
     let a = els.top.value.trim().toUpperCase();
     let b = els.bot.value.trim().toUpperCase();
-    if ((els.swap.checked && i % 2 === 1) !== !!t.flip) [a, b] = [b, a];
+    const crossed = (Math.floor(i / state.grid) + i % state.grid) % 2 === 1; // like a chessboard: the same order sits on each diagonal
+    if ((els.swap.checked && crossed) !== !!t.flip) [a, b] = [b, a];
     const opts = smallOptions();
     const small = opts.length ? opts[t.conn % opts.length].toUpperCase() : '';
 
