@@ -21,7 +21,6 @@
     { "id": "tote", "name": "Tote bag", "on": false },
     { "id": "cap", "name": "Cap", "on": false }
   ],
-  "discount": { "on": true, "first": 1, "keep": 0.9, "max": 20 },
   "protest": {
     "signText": "BUY ME",
     "spacing": 1.2,

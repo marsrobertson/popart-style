@@ -19,7 +19,6 @@ The first command checks the file, says what is wrong in plain words, and copies
 | `words[]` | The sets in the header switch. `small` holds the options, split by `\|`. `on: false` hides a set. |
 | `products[]` | The six products under the settings. `on: false` shows "Soon". Checkout only sells the poster so far, so the others must stay off. |
 | `products[0].sizes[]` | Poster sizes in cm and prices. **These are what Stripe charges.** A new size also needs a Gelato product id in `worker/shop.js`. |
-| `discount` | Percent off for each animal punched into a portal: `first` for the first, each next one is `keep` times the last, never above `max`. With 1 and 0.9 the sum can only approach 10%. The server works it out again from the count; the count itself comes from the browser, so treat the top discount as something anyone can get. |
 | `protest.signText`, `spacing` | The words on the signs; animals per width (bigger = fewer). |
 | `protest.vary` | How much individuals of one kind differ: size (0.1 = ±10%), sign place, sign angle in degrees, stick place, step length. |
 | `protest.glove` | The boxing glove that replaces the mouse pointer over the animals: on or off, size in pixels. |

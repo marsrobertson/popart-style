@@ -376,17 +376,6 @@ small { color: var(--muted); font-size: 13px; }
 .glove svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .glove.punch svg { animation: punch 0.2s ease-out; }
 @keyframes punch { 35% { transform: translateX(14%) scale(1.22, 0.9); } }
-/* the discount won by punching animals into portals */
-.won {
-  position: fixed; z-index: 11; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(var(--march) - 3px); cursor: pointer;
-  border: 3px solid var(--ink); background: var(--pop); color: var(--ink); padding: 3px 10px; font: 400 16px/1.3 var(--display); letter-spacing: 0.04em; text-transform: uppercase;
-}
-.won:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
-.won.bump { animation: bump 0.35s ease-out; }
-@keyframes bump { 40% { transform: scale(1.18) rotate(-2deg); } }
-.plus { position: absolute; z-index: 9998; pointer-events: none; font: 400 26px/1 var(--display); color: var(--ink); -webkit-text-stroke: 5px var(--pop); paint-order: stroke fill; animation: plus 1.4s ease-out forwards; }
-@keyframes plus { from { transform: translate(-50%, 0) scale(0.6); } 20% { transform: translate(-50%, -8px) scale(1.25); } 70% { opacity: 1; } to { transform: translate(-50%, -30px); opacity: 0; } }
-.total s { font-size: 18px; color: var(--muted); margin-right: 8px; }
 /* a portal: opens, swallows or releases someone, closes */
 .portal { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (max-width: 480px) { :root { --march: calc(clamp(92px, 17vh, 130px) + env(safe-area-inset-bottom, 0px)); } .marcher { width: 86px; } }
@@ -523,7 +512,6 @@ small { color: var(--muted); font-size: 13px; }
   </div>
 </main>
 <footer class="foot">Created by Marsita the Ultra &nbsp;·&nbsp; <a href="about.html" target="_blank" rel="noopener">About</a></footer>
-<button class="won" id="won" type="button" aria-live="polite" hidden></button>
 <div class="march" id="march" aria-hidden="true"></div>
 
 <div class="modal" id="zoom" hidden>
@@ -590,7 +578,7 @@ small { color: var(--muted); font-size: 13px; }
         <label class="field" id="buy-email-field"><span>Email</span>
           <input type="email" id="buy-email" autocomplete="email" placeholder="you@example.com" maxlength="120">
           <small>Saved with the order so the shop can reach you about it.</small></label>
-        <div class="total"><span id="buy-off">Total</span><b id="buy-total"></b></div>
+        <div class="total"><span>Total</span><b id="buy-total"></b></div>
         <p class="buy-msg" id="buy-msg" role="status"></p>
         <button id="buy-go" class="btn go buy-big" type="button">Reserve this print</button>
         <button id="buy-save" class="btn" type="button">Just download the PNG</button>
@@ -656,7 +644,7 @@ small { color: var(--muted); font-size: 13px; }
 
 <!-- a copy of config.json: edit that file, then run `npm run config` -->
 <script type="application/json" id="config">
-{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"discount":{"on":true,"first":1,"keep":0.9,"max":20},"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[6.5,11],"openSeconds":0.68,"passSeconds":4.5,"pullReach":210,"pullStrength":700,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
+{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[6.5,11],"openSeconds":0.68,"passSeconds":4.5,"pullReach":210,"pullStrength":700,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
 </script>
 <script>
 (() => {
@@ -1652,29 +1640,6 @@ small { color: var(--muted); font-size: 13px; }
   const canOrder = () => !!(shopLive || dbCap);
   const sizeOf = id => SHOP.sizes.find(s => s.id === id);
   const priceOf = s => (s && s.prices && typeof s.prices[SHOP.currency] === 'number' ? s.prices[SHOP.currency] : null);
-  // The discount game: every animal punched into a portal takes some off, each one a bit less than the last (config.json,
-  // "discount"). worker/shop.js works out the same number again from the count, and that is what Stripe charges.
-  const DISCOUNT = CONFIG.discount, BUMPS_KEY = 'popart-mixer-bumps';
-  let bumps = 0;
-  try { bumps = Math.max(0, Math.min(1000, Math.floor(+localStorage.getItem(BUMPS_KEY)) || 0)); } catch (e) { /* storage blocked */ }
-  function percentOff(n) {
-    let sum = 0;
-    for (let i = 0, step = DISCOUNT.first; i < n; i++, step *= DISCOUNT.keep) sum += step;
-    return Math.round(Math.min(DISCOUNT.max, sum) * 100) / 100;
-  }
-  const netOf = s => { const full = priceOf(s); return full === null || s.id === 'test' ? full : Math.round(full * (100 - percentOff(bumps))) / 100; };
-  function setBumps(n) {
-    bumps = Math.min(1000, n);
-    try { localStorage.setItem(BUMPS_KEY, String(bumps)); } catch (e) { /* storage blocked */ }
-    showWon();
-    syncCheckout();
-  }
-  function showWon() {
-    $('won').hidden = !DISCOUNT.on || matchMedia('(prefers-reduced-motion: reduce)').matches && !bumps;
-    $('won').textContent = bumps ? `${percentOff(bumps)}% off · ${bumps} punched in` : 'Punch them into a portal for a discount';
-  }
-  showWon();
-  $('won').addEventListener('click', () => els.buyMain.click());
   const pickedSize = () => { const r = document.querySelector('input[name="size"]:checked'); return sizeOf(r && r.value) || SHOP.sizes[0]; };
   const paysNow = s => !!(shopLive || s.payLink);
   // payment addresses must be https (http only for local testing)
@@ -1847,10 +1812,7 @@ small { color: var(--muted); font-size: 13px; }
   function syncCheckout() {
     if (!buying || els.buyForm.hidden) return;
     const s = pickedSize(), ok = canOrder(), pay = paysNow(s);
-    const full = priceOf(s), net = netOf(s);
-    els.buyTotal.textContent = money(net);
-    if (net !== full) { const was = document.createElement('s'); was.textContent = money(full); els.buyTotal.prepend(was); }
-    $('buy-off').textContent = net !== full ? `Total, ${percentOff(bumps)}% off` : 'Total';
+    els.buyTotal.textContent = money(priceOf(s));
     // room view, drawn in centimetres: the print hangs 18 cm above a 160 cm sideboard
     const p = sheetOf(s), x = 100 - p.w / 2, y = 89 - p.h;
     const box = (id, bx, by, bw, bh) => { const el = $(id); el.setAttribute('x', bx); el.setAttribute('y', by); el.setAttribute('width', bw); el.setAttribute('height', bh); };
@@ -1881,7 +1843,7 @@ small { color: var(--muted); font-size: 13px; }
   async function placeOrder(s, email, status) {
     if (!buying || !canOrder()) throw { code: 'unavailable' };
     const order = {
-      ref: buying.ref, kind: buying.kind, size: s.id, sizeLabel: s.label, price: netOf(s), currency: SHOP.currency, status, email,
+      ref: buying.ref, kind: buying.kind, size: s.id, sizeLabel: s.label, price: priceOf(s), currency: SHOP.currency, status, email,
       recipe: recipe(buying), thumb: posterThumb(s),
       // image mode: the same small crop the print is drawn from, so it can be remade without asking for the photo
       source: state.mode === 'image' && srcImg ? jpegUnder(squareCrop(+els.detail.value, sheetOf(s).h / sheetOf(s).w), 130000) : null,
@@ -1890,7 +1852,7 @@ small { color: var(--muted); font-size: 13px; }
     if (shopLive) {
       // the server issues the reference and the price; it ignores any price sent from here
       const r = await fetch(SHOP.api + '/order', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kind: order.kind, size: order.size, currency: order.currency, bumps, testKey: testKey() || undefined, recipe: order.recipe, thumb: order.thumb, source: order.source }) });
+        body: JSON.stringify({ kind: order.kind, size: order.size, currency: order.currency, testKey: testKey() || undefined, recipe: order.recipe, thumb: order.thumb, source: order.source }) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !/^PM-[A-Z0-9]{6}$/.test(j.ref)) throw { code: 'unavailable' };
       Object.assign(order, { test: !!j.test, ref: j.ref, key: j.key, price: j.price, currency: j.currency, sizeLabel: j.sizeLabel, status: j.status, at: j.at });
@@ -2194,7 +2156,6 @@ small { color: var(--muted); font-size: 13px; }
     const o = myOrders.find(x => x.ref === ref);
     if (!o) return;
     await refreshOrder(o); // status straight from Stripe, so a paid order never flashes "One step left: pay"
-    if (!PAYABLE.has(o.status) && o.status !== 'cancelled') setBumps(0); // the discount is spent
     buyFocus = document.activeElement;
     els.buy.hidden = false;
     showDone(o, false, false);
@@ -2508,17 +2469,6 @@ small { color: var(--muted); font-size: 13px; }
   }
   const RIDE = 0.8;
   const extras = () => (base < 8 ? 1 : 2);
-  function scored(h) {
-    if (!DISCOUNT.on) return;
-    const before = percentOff(bumps);
-    setBumps(bumps + 1);
-    const tag = document.createElement('span'), more = Math.round((percentOff(bumps) - before) * 100) / 100;
-    tag.className = 'plus'; tag.textContent = more ? `-${more}%` : 'Boom';
-    tag.style.left = Math.max(40, Math.min(fillMarch.wide - 40, h.x)) + 'px'; tag.style.top = Math.max(34, h.y - 12) + 'px';
-    tag.addEventListener('animationend', () => tag.remove());
-    $('march').append(tag);
-    $('won').classList.remove('bump'); void $('won').offsetWidth; $('won').classList.add('bump');
-  }
   function runHole(h, dt) {
     h.t += dt;
     const open = Math.min(1, h.t / OPEN, Math.max(0, (h.shut + OPEN - h.t) / OPEN)), wide = h.wide = open * open * (3 - 2 * open);
@@ -2533,8 +2483,7 @@ small { color: var(--muted); font-size: 13px; }
         // time (one on a phone), so the street never empties.
         const drawn = h.dir === 'in' && h.taken < extras();
         if (!(due && h.t > h.shut - RIDE) && !(inside && (due || m.hit > 0 || drawn))) continue;
-        if (m.hit > 0) scored(h);
-        else if (!due) h.taken++;
+        if (!due && !(m.hit > 0)) h.taken++;
         if (due) { h.due = null; h.main = m; }
         ride(h, m, h.t, 'in');
       }

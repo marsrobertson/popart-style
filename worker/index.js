@@ -23,7 +23,7 @@
 //   TEST_KEY               optional, 12+ characters: /?test=<TEST_KEY> shows a hidden €1 / £1 / $1 test item
 // Binding: ORDERS (a KV namespace). Optional var: SITE_URL (where buyers return after paying; defaults to this Worker's own address).
 
-import { SHOP, percentOff } from './shop.js';
+import { SHOP } from './shop.js';
 import { sendToPrinter, gelatoWebhook, gelatoProducts, gelatoCheck } from './printer.js';
 import { mailOrder } from './mail.js';
 
@@ -107,9 +107,8 @@ async function createOrder(request, env, url) {
   const size = [...SHOP.sizes, ...(isTester(env, body.testKey) ? [SHOP.testSize] : [])].find(s => s.id === body.size);
   if (!size) return json({ error: 'bad_size' }, 400);
   const currency = SHOP.currencies.includes(body.currency) ? body.currency : SHOP.defaultCurrency;
-  const fullPrice = size.prices[currency];
-  if (typeof fullPrice !== 'number') return json({ error: 'bad_currency' }, 400);
-  const discount = size.test ? 0 : percentOff(body.bumps), price = Math.round(fullPrice * (100 - discount)) / 100;
+  const price = size.prices[currency];
+  if (typeof price !== 'number') return json({ error: 'bad_currency' }, 400);
   const kind = body.kind === 'wall' ? 'wall' : 'artwork';
   if (!isJpeg(body.thumb, 100000)) return json({ error: 'bad_thumb' }, 400);
   if (body.source != null && !isJpeg(body.source, 200000)) return json({ error: 'bad_source' }, 400);
@@ -124,7 +123,7 @@ async function createOrder(request, env, url) {
   if (!ref) return json({ error: 'server_error' }, 500);
   const key = randomKey();
   const order = {
-    ref, kind, size: size.id, sizeLabel: size.label, price, fullPrice, discount, bumps: discount ? body.bumps : 0, currency, test: !!size.test,
+    ref, kind, size: size.id, sizeLabel: size.label, price, currency, test: !!size.test,
     shipping: SHOP.shipping.prices[currency] || 0, status: 'awaiting_payment', keyHash: await sha256(key),
     recipe, at: Date.now(), sessionId: null, email: null, shippingAddress: null, paidAt: null, amountPaid: null,
   };
@@ -169,7 +168,7 @@ function newSession(env, url, order) {
   const back = `${site}/?order=${order.ref}`;
   const product = order.test
     ? { name: 'Test order (not printed)', description: `Checks the payment flow · order ${order.ref}` }
-    : { name: `${SHOP.productName}, ${order.sizeLabel}`, description: `${order.kind === 'wall' ? 'Wall print' : 'Print'} · order ${order.ref}${order.discount ? ` · ${order.discount}% off` : ''}` };
+    : { name: `${SHOP.productName}, ${order.sizeLabel}`, description: `${order.kind === 'wall' ? 'Wall print' : 'Print'} · order ${order.ref}` };
   if (url.protocol === 'https:') product.images = [`${url.origin}/api/thumb/${order.ref}.jpg`];
   const params = {
     mode: 'payment',
