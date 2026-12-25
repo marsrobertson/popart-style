@@ -89,28 +89,35 @@ body {
 .frame { position: relative; }
 .frame.drop { outline: 4px dashed var(--hot); outline-offset: 6px; }
 .hits { position: absolute; inset: 0; display: grid; }
-.hit { position: relative; cursor: pointer; min-width: 0; }
-.hit.locked { cursor: default; box-shadow: inset 0 0 0 4px var(--pop), inset 0 0 0 7px var(--ink); }
-.lock {
-  position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 6px;
-  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink); cursor: pointer; opacity: 0; transition: opacity 0.12s ease;
+.hit { position: relative; min-width: 0; overflow: hidden; }
+.hit.locked { box-shadow: inset 0 0 0 4px var(--pop), inset 0 0 0 7px var(--ink); }
+/* this tile only: back, random, lock */
+.tbar { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.tb {
+  width: 34px; height: 34px; padding: 6px; opacity: 0; transition: opacity 0.12s ease; cursor: pointer;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
 }
-.lock svg { width: 100%; height: 100%; display: block; }
-.hit:hover .lock, .lock:focus-visible, .hit.locked .lock { opacity: 1; }
-.hit.locked .lock { background: var(--pop); }
-.lock:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
-/* the small words: click them, or the turn icon beside the lock, to cycle the options; colours stay */
-.lock.turn { right: 50px; }
-@media (max-width: 480px) { .lock { width: 28px; height: 28px; padding: 4px; top: 5px; right: 5px; } .lock.turn { right: 39px; } }
-.word {
-  position: absolute; transform: translateY(-50%); height: 36px; margin-left: -8px; padding: 0;
-  border: 0; background: none; cursor: pointer;
+.tb svg, .swap svg { width: 100%; height: 100%; display: block; }
+.tb:disabled { color: #B5B0B8; cursor: default; }
+.tb:not(:disabled):hover, .hit.locked .lock { background: var(--pop); }
+.tb:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+/* click the part you want to change: background, big words, small words, left edge */
+.part { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.part:focus-visible { outline: 3px solid var(--hot); outline-offset: -3px; }
+.part.ground { inset: 0; width: 100%; height: 100%; }
+.part.word { height: 36px; min-width: 56px; transform: translateY(-50%); }
+.part.ground::after, .part.big::after, .part.word::after { content: ""; position: absolute; border: 2px dashed currentColor; opacity: 0; }
+.part.ground::after { inset: 6px; }
+.part.big::after { inset: 0; }
+.part.word::after { inset: 6px 0; }
+.part.swap { left: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s ease; }
+.part.swap svg { width: min(18px, 90%); height: 26px; }
+.hit:hover .tb, .tb:focus-visible, .hit.locked .lock, .hit:hover .swap, .swap:focus-visible { opacity: 1; }
+@media (hover: hover) {
+  .part:hover::after { opacity: 1; }
+  .hit:hover .swap:not(:hover) { opacity: 0.6; }
 }
-.word::after { content: ""; position: absolute; inset: 6px 0; border: 2px dashed currentColor; opacity: 0; }
-.word:hover::after { opacity: 1; }
-.word:focus-visible { outline: 3px solid var(--hot); }
-.hit:has(.word:hover) .turn { background: var(--pop); }
+@media (max-width: 480px) { .tbar { top: 5px; right: 6px; gap: 4px; } .tb { width: 25px; height: 25px; padding: 3px; } .part.swap { justify-content: flex-start; padding-left: 1px; } .part.swap svg { width: 8px; height: 14px; } }
 .lock.nudge { animation: nudge 0.32s ease; }
 .hit.cand { position: absolute; container-type: size; cursor: zoom-in; }
 .hit.cand:hover, .hit.cand:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--hot), inset 0 0 0 7px var(--paper); }
@@ -140,7 +147,7 @@ body {
 @media (hover: none) { .tools, .buy-pill { display: none; } }
 .ticks { display: flex; justify-content: space-between; font: 800 12px var(--body); color: var(--muted); margin-top: -4px; }
 @keyframes nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
-@media (hover: none) { .lock { opacity: 0.85; } }
+@media (hover: none) { .tb, .part.swap { opacity: 0.85; } }
 canvas { display: block; width: 100%; height: 100%; }
 .hits, .hit { touch-action: manipulation; }
 
@@ -319,7 +326,7 @@ small { color: var(--muted); font-size: 13px; }
 }
 .linkbtn:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .btn, .lock { transition: none; } .logo mark, .tick { transform: none; } .lock.nudge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .tb, .part { transition: none; } .logo mark, .tick { transform: none; } .lock.nudge { animation: none; } }
 </style>
 </head>
 <body>
@@ -349,7 +356,7 @@ small { color: var(--muted); font-size: 13px; }
         <button id="save" class="btn" type="button">Download</button>
         <button id="buy-main" class="btn go" type="button">Buy now</button>
       </div>
-      <p class="hint"><kbd>Space</kbd> random &nbsp;·&nbsp; click a tile to re-roll it &nbsp;·&nbsp; click its small words to switch them &nbsp;·&nbsp; lock icon keeps a tile &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> compare &nbsp;·&nbsp; <kbd>Z</kbd> back &nbsp;·&nbsp; <kbd>D</kbd> download</p>
+      <p class="hint"><kbd>Space</kbd> random &nbsp;·&nbsp; click any part of a tile to change it: background, big words, small words, left edge swaps the order &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> compare &nbsp;·&nbsp; <kbd>Z</kbd> back &nbsp;·&nbsp; <kbd>D</kbd> download</p>
       <div class="picks" id="picks" hidden>
         <h2>Your picks</h2>
         <div class="strip" id="strip"></div>
@@ -641,6 +648,7 @@ small { color: var(--muted); font-size: 13px; }
   const boost = n => (taste.on ? 3 * Math.sqrt(n || 0) : 0);
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
+  const smallOn = bg => (contrast(WHITE, bg) >= 2.4 ? WHITE : BLACK);
   function rollTile(mode, avoid = new Set()) {
     const colors = PRESETS[state.preset];
     const usable = c => inksFor(mode, c, colors).length > 0;
@@ -659,8 +667,7 @@ small { color: var(--muted); font-size: 13px; }
     const ink = pickWeighted(inksFor(mode, bg, colors).map(c => [c, 1 + boost(taste.counts.get(bg + '|' + c))]));
     const mids = colors.filter(c => c !== bg && c !== ink && popPair(c, bg) && popPair(c, ink));
     const mid = mids.length ? pick(mids) : (lum(bg) > 0.4 ? BLACK : WHITE);
-    const small = contrast(WHITE, bg) >= 2.4 ? WHITE : BLACK;
-    return { bg, ink, mid, small, conn: Math.floor(Math.random() * 720) };
+    return { bg, ink, mid, small: smallOn(bg), conn: Math.floor(Math.random() * 720) };
   }
 
   // ---------- taste: what got saved ----------
@@ -762,7 +769,18 @@ small { color: var(--muted); font-size: 13px; }
       return t;
     });
   }
-  const copyTiles = ts => ts.map(t => ({ ...t }));
+  // What each tile looked like before its last change, for the tile's own back button. Kept beside the tiles, not in
+  // them, so it never ends up in an order.
+  const before = new WeakMap();
+  const copyTile = t => { const c = { ...t }; if (before.has(t)) before.set(c, before.get(t)); return c; };
+  const copyTiles = ts => ts.map(copyTile);
+  // put a changed tile in place, remembering the old one; the word order stays as the person set it
+  function follow(t, old) {
+    if (!old || t === old) return t;
+    if (t.flip === undefined && old.flip) t.flip = true;
+    before.set(t, old);
+    return t;
+  }
   function snapshot() {
     state.history.push({ tiles: copyTiles(state.tiles), cands: state.cands.map(copyTiles), wall: state.wall, preset: state.preset, mode: state.mode });
     if (state.history.length > 80) state.history.shift();
@@ -770,7 +788,7 @@ small { color: var(--muted); font-size: 13px; }
   }
   // all = also replace the current artwork while the wall is showing (palette or mode changes)
   function reroll(all = false) {
-    if (all || state.wall === 1) state.tiles = freshTiles();
+    if (all || state.wall === 1) { const old = state.tiles; state.tiles = freshTiles().map((t, i) => follow(t, old[i])); }
     if (state.wall > 1) {
       state.cands = Array.from({ length: state.wall * state.wall },
         (_, i) => (state.candLocked.has(i) && state.cands[i]) ? state.cands[i] : freshTiles());
@@ -813,18 +831,57 @@ small { color: var(--muted); font-size: 13px; }
     recordChoice(state.tiles);
     syncWall(); renderHits(); render();
   }
-  function rerollTile(i) {
+  // every change to one tile goes through here: a locked tile only shakes its lock
+  function changeTile(i, make) {
     if (state.locked.has(i)) {
       const b = els.hits.children[i] && els.hits.children[i].querySelector('.lock');
       if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
       return;
     }
+    const old = state.tiles[i], t = make(old);
+    if (!t) return;
     snapshot();
-    const n = state.grid * state.grid;
-    const avoid = new Set(state.tiles.slice(0, n).map(t => t.bg));
-    state.tiles[i] = rollTile(state.mode, avoid);
+    state.tiles[i] = follow(t, old);
     render();
   }
+  function rerollTile(i) {
+    const avoid = new Set(state.tiles.slice(0, state.grid * state.grid).map(t => t.bg));
+    changeTile(i, () => rollTile(state.mode, avoid));
+  }
+  function tileBefore(t) {
+    const p = before.get(t);
+    return p && (state.mode !== 'qr' || qrSafe(p.ink, p.bg)) ? p : null;
+  }
+  function tileBack(i) {
+    const p = tileBefore(state.tiles[i]);
+    if (!p || state.locked.has(i)) return changeTile(i, () => null);
+    snapshot();
+    state.tiles[i] = copyTile(p);
+    render();
+  }
+  // the next colour in the palette that still reads well, so repeated clicks walk through all of them
+  function nextColor(cur, ok) {
+    const colors = PRESETS[state.preset], at = colors.indexOf(cur);
+    for (let k = 1; k <= colors.length; k++) {
+      const c = colors[(at + k) % colors.length];
+      if (c !== cur && ok(c)) return c;
+    }
+    return null;
+  }
+  function nextInk(i) {
+    changeTile(i, t => { const ink = nextColor(t.ink, c => popPair(c, t.bg)); return ink && { ...t, ink }; });
+  }
+  function nextGround(i) {
+    changeTile(i, t => {
+      const bg = nextColor(t.bg, c => c !== WHITE && popPair(t.ink, c));
+      return bg && { ...t, bg, small: smallOn(bg) };
+    });
+  }
+  function nextWord(i) {
+    const len = smallOptions().length;
+    changeTile(i, t => len > 1 && { ...t, conn: (t.conn % len + 1) % len });
+  }
+  function swapWords(i) { changeTile(i, t => ({ ...t, flip: !t.flip })); }
 
   // ---------- drawing ----------
   // Paint k×k artworks edge to edge onto canvas c, in whole-pixel tiles so edges stay crisp. `size` is the width;
@@ -841,11 +898,11 @@ small { color: var(--muted); font-size: 13px; }
     });
   }
   function render() {
-    smallBoxes = state.wall === 1 ? [] : null;
+    partBoxes = state.wall === 1 ? [] : null;
     paint(canvas, state.wall === 1 ? [state.tiles] : state.cands, state.wall, SIZE, PAPER);
-    wordBoxes = smallBoxes || [];
-    smallBoxes = null;
-    placeWords();
+    shownBoxes = partBoxes || [];
+    partBoxes = null;
+    placeParts();
     if (!els.zoom.hidden) renderZoom();
   }
   function drawArt(tiles, ox, oy, n, T, TH = T) {
@@ -957,12 +1014,12 @@ small { color: var(--muted); font-size: 13px; }
   }
 
   const smallOptions = () => els.mid.value.split('|').map(s => s.trim()).filter(Boolean);
-  let smallBoxes = null; // while the on-screen artwork is painted: where each tile's small line landed
-  let wordBoxes = []; // the same, kept for the switch buttons
+  let partBoxes = null; // while the on-screen artwork is painted: where each tile's words landed
+  let shownBoxes = []; // the same, kept for the buttons that sit over them
   function drawTextTile(x, y, T, t, i) {
     let a = els.top.value.trim().toUpperCase();
     let b = els.bot.value.trim().toUpperCase();
-    if (els.swap.checked && i % 2 === 1) [a, b] = [b, a];
+    if ((els.swap.checked && i % 2 === 1) !== !!t.flip) [a, b] = [b, a];
     const opts = smallOptions();
     const small = opts.length ? opts[t.conn % opts.length].toUpperCase() : '';
 
@@ -991,6 +1048,7 @@ small { color: var(--muted); font-size: 13px; }
     const gap = Math.max(T * 0.022, capH * 0.13);
     const total = items.reduce((s, it) => s + it.h, 0) + gap * (items.length - 1);
     let cy = y + (T - total) / 2;
+    if (partBoxes) partBoxes[i] = { x: x + padX, y: cy, w: bigs.length ? widest * size / 100 : 0, h: total, both: !!(a && b) };
     for (const it of items) {
       const base = cy + it.h;
       if (it.kind === 'big') {
@@ -1002,7 +1060,7 @@ small { color: var(--muted); font-size: 13px; }
         setSmallFont(ss);
         ctx.fillStyle = t.small;
         drawSpaced(it.text, x + padX, base, sp);
-        if (smallBoxes) smallBoxes[i] = { x: x + padX, y: base - it.h / 2, w: Math.min(sw, maxW) };
+        if (partBoxes) partBoxes[i].small = { y: base - it.h / 2, w: Math.min(sw, maxW) };
       }
       cy = base + gap;
     }
@@ -1308,7 +1366,8 @@ small { color: var(--muted); font-size: 13px; }
   els.modal.addEventListener('click', e => { if (e.target === els.modal) closeModal(); });
 
   const LOCK_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.7-1.8" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4" y="11" width="16" height="10" fill="currentColor"/></svg>';
-  const ICON_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20.5 2.5v7h-7z" fill="currentColor"/></svg>';
+  const ICON_UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h6a5.5 5.5 0 0 1 0 11H7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 2v12L2.5 8z" fill="currentColor"/></svg>';
+  const ICON_SWAP = '<svg viewBox="0 0 18 26" aria-hidden="true"><path d="M9 6v14" stroke="currentColor" stroke-width="3"/><path d="M9 0l7 8H2zM9 26l7-8H2z" fill="currentColor"/></svg>';
   const ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="8" cy="8" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="16" cy="16" r="1.9" fill="currentColor"/></svg>';
   const ICON_ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M14.6 14.6L21 21" stroke="currentColor" stroke-width="3.2"/></svg>';
   const ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-5L15.5 4.7l3.8 3.8L9 18.8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -1352,59 +1411,57 @@ small { color: var(--muted); font-size: 13px; }
       const locked = state.locked.has(i);
       const cell = document.createElement('div');
       cell.className = 'hit' + (locked ? ' locked' : '');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'lock';
-      b.innerHTML = locked ? LOCK_SHUT : LOCK_OPEN;
-      b.setAttribute('aria-pressed', String(locked));
-      b.setAttribute('aria-label', `${locked ? 'Unlock' : 'Lock'} tile ${i + 1}`);
-      b.title = locked ? 'Unlock: Random can change this tile again' : 'Lock: Random keeps this tile';
-      b.addEventListener('click', e => { e.stopPropagation(); toggleLock(i); });
-      const w = document.createElement('button');
-      w.type = 'button';
-      w.className = 'word';
-      w.hidden = true;
-      w.title = 'Switch the small words';
-      const turn = document.createElement('button'); // same action, for touch screens where nothing hovers
-      turn.type = 'button';
-      turn.className = 'lock turn';
-      turn.hidden = true;
-      turn.title = w.title;
-      turn.setAttribute('aria-label', `Switch the small words on tile ${i + 1}`);
-      turn.innerHTML = ICON_TURN;
-      for (const el of [w, turn]) el.addEventListener('click', e => { e.stopPropagation(); nextWord(i); });
-      cell.addEventListener('click', () => rerollTile(i));
-      cell.append(b, w, turn);
+      const add = (parent, cls, title, icon, act) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.title = title;
+        b.setAttribute('aria-label', `${title} (tile ${i + 1})`);
+        b.innerHTML = icon;
+        b.addEventListener('click', () => act(i));
+        parent.appendChild(b);
+        return b;
+      };
+      add(cell, 'part ground', '', '', () => (state.mode === 'text' ? nextGround(i) : rerollTile(i)));
+      add(cell, 'part big', 'Change the text colour', '', nextInk);
+      add(cell, 'part word', 'Change the small words', '', nextWord);
+      add(cell, 'part swap', 'Swap the big words', ICON_SWAP, swapWords);
+      const bar = document.createElement('div');
+      bar.className = 'tbar';
+      add(bar, 'tb undo', 'Back, this tile only', ICON_UNDO, tileBack);
+      add(bar, 'tb roll', 'Random, this tile only', ICON_DICE, rerollTile);
+      add(bar, 'tb lock', locked ? 'Unlock this tile' : 'Lock this tile', locked ? LOCK_SHUT : LOCK_OPEN, toggleLock)
+        .setAttribute('aria-pressed', String(locked));
+      cell.appendChild(bar);
       return cell;
     }));
   }
-  // lay each tile's switch button over its small line, wherever the text ended up
-  function placeWords() {
-    const n = state.grid, opts = smallOptions();
-    const W = canvas.width / n, H = canvas.height / n;
-    els.hits.querySelectorAll('.word').forEach((b, i) => {
-      const box = wordBoxes[i];
-      b.hidden = b.nextElementSibling.hidden = !box || opts.length < 2;
-      if (b.hidden) return;
-      const left = (box.x - (i % n) * W) * 100 / W;
-      b.style.left = left + '%';
-      b.style.top = (box.y - Math.floor(i / n) * H) * 100 / H + '%';
-      b.style.width = `calc(${box.w * 100 / W}% + 16px)`;
-      b.style.color = state.tiles[i].small;
-      b.setAttribute('aria-label', `Tile ${i + 1} says “${opts[state.tiles[i].conn % opts.length]}”. Switch the small words`);
+  // lay each tile's buttons over its words, wherever the text ended up
+  function placeParts() {
+    if (state.wall > 1) return;
+    const n = state.grid, opts = smallOptions(), W = canvas.width / n, H = canvas.height / n;
+    [...els.hits.children].forEach((cell, i) => {
+      const t = state.tiles[i], box = shownBoxes[i], q = c => cell.querySelector(c);
+      const ground = q('.ground'), big = q('.big'), swap = q('.swap'), word = q('.word');
+      ground.title = state.mode === 'text' ? 'Change the background' : 'Random, this tile only';
+      ground.setAttribute('aria-label', `${ground.title} (tile ${i + 1})`);
+      ground.style.color = big.style.color = word.style.color = t.small;
+      q('.undo').disabled = !tileBefore(t);
+      big.hidden = !box || !box.w;
+      swap.hidden = !box || !box.both;
+      word.hidden = !box || !box.small || opts.length < 2;
+      if (!box) return;
+      const left = (box.x - (i % n) * W) * 100 / W, y = v => (v - Math.floor(i / n) * H) * 100 / H + '%';
+      Object.assign(big.style, { left: `calc(${left}% - 6px)`, top: `calc(${y(box.y)} - 6px)`,
+        width: `calc(${box.w * 100 / W}% + 12px)`, height: `calc(${box.h * 100 / H}% + 12px)` });
+      Object.assign(swap.style, { top: y(box.y), width: `max(${left}%, 20px)`, height: box.h * 100 / H + '%', color: t.ink });
+      if (box.small) Object.assign(word.style, { left: `calc(${left}% - 6px)`, top: y(box.small.y), width: `calc(${box.small.w * 100 / W}% + 12px)` });
     });
-  }
-  function nextWord(i) {
-    const len = smallOptions().length, t = state.tiles[i];
-    if (len < 2 || !t) return;
-    snapshot();
-    t.conn = (t.conn % len + 1) % len;
-    render();
   }
   function toggleLock(i) {
     if (state.locked.has(i)) state.locked.delete(i); else state.locked.add(i);
     renderHits();
-    placeWords();
+    placeParts();
     const b = els.hits.children[i] && els.hits.children[i].querySelector('.lock');
     if (b) b.focus();
   }
