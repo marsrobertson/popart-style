@@ -26,6 +26,9 @@ for (const s of (poster && poster.sizes) || []) {
   for (const cur of ['EUR', 'GBP', 'USD']) need(num(s.prices && s.prices[cur]) && s.prices[cur] >= 1, `poster size "${s.id}": needs a ${cur} price of at least 1`);
 }
 
+const D = c.discount;
+need(D && num(D.first) && D.first >= 0 && num(D.keep) && D.keep >= 0 && D.keep <= 1 && num(D.max) && D.max >= 0 && D.max <= 50, 'discount: first (percent) 0 or more, keep 0 to 1, max (percent) 0 to 50');
+
 const KINDS = ['flamingo', 'bear', 'octopus', 'rabbit', 'phoenix'], P = c.protest, range = r => Array.isArray(r) && num(r[0]) && num(r[1]) && r[0] > 0 && r[0] <= r[1];
 need(/^[^<>&]{1,12}$/.test(P.signText), 'protest.signText: 1 to 12 characters, no < > &');
 need(num(P.spacing) && P.spacing >= 0.5, 'protest.spacing: 0.5 or more');

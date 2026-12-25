@@ -44,3 +44,13 @@ export const SHOP = {
   // Unpaid orders are deleted after this many days; paid ones are kept.
   unpaidDays: 7,
 };
+
+// The discount for animals punched into portals (config.json, "discount"). The count comes from the browser and could be
+// made up, so the most anyone can get is what the formula allows, never more than `max`. index.html has the same sum.
+export function percentOff(n) {
+  const d = config.discount;
+  if (!d.on || !Number.isInteger(n) || n < 1) return 0;
+  let sum = 0;
+  for (let i = 0, step = d.first; i < Math.min(n, 1000); i++, step *= d.keep) sum += step;
+  return Math.round(Math.min(d.max, sum) * 100) / 100;
+}

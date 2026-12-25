@@ -6,7 +6,7 @@ const FROM = { email: 'orders@moneyfromthefuture.com', name: 'Pop Art Mixer' };
 
 function money(order) {
   const sign = { GBP: '£', EUR: '€', USD: '$' }[order.currency] || '';
-  return sign + order.price + (sign ? '' : ' ' + order.currency);
+  return sign + (Number.isInteger(order.price) ? order.price : order.price.toFixed(2)) + (sign ? '' : ' ' + order.currency);
 }
 
 function lines(order, kind) {

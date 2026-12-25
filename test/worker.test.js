@@ -104,6 +104,14 @@ await t('test order: 1 EUR, marked test', async () => {
   const x = await (await post('/api/order', { size: 'A3', currency: 'JPY', thumb })).json();
   assert.equal(x.currency, 'EUR'); assert.equal(x.price, 30); // unknown currency falls back to the default
 });
+await t('discount: 1%, then 0.9%, 0.81%... worked out by the server', async () => {
+  const buy = async (bumps, more = {}) => (await post('/api/order', { size: 'A3', currency: 'EUR', thumb, bumps, ...more })).json();
+  for (const [n, price] of [[0, 30], [1, 29.7], [2, 29.43], [3, 29.19], [10, 28.05], [1000, 27], [1e9, 27], [-5, 30], [2.5, 30], ['9', 30], [null, 30]]) assert.equal((await buy(n)).price, price, 'bumps ' + n);
+  await buy(3, { price: 1, discount: 99 });
+  const p = [...sessions.values()].at(-1).params;
+  assert.equal(p.get('line_items[0][price_data][unit_amount]'), '2919'); assert.match(p.get('line_items[0][price_data][product_data][description]'), /2\.71% off/);
+  assert.equal((await buy(50, { size: 'test', testKey: 'private-test-code-123' })).price, 1);
+});
 await t('thumbnail is served as JPEG', async () => {
   const r = await call(`/api/thumb/${order.ref}.jpg`);
   assert.equal(r.headers.get('content-type'), 'image/jpeg'); assert.equal(Buffer.from(await r.arrayBuffer()).toString(), 'fakejpeg');
