@@ -208,6 +208,16 @@ kbd {
   background: var(--paper); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
   padding: 18px; display: flex; flex-direction: column; gap: 18px; min-width: 0;
 }
+.side { display: grid; gap: 26px; min-width: 0; }
+/* the artwork on real things, six in a grid */
+.goods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--ink); gap: 3px; }
+.good { position: relative; border: 0; padding: 8px 4px 7px; background: var(--paper); color: var(--ink); cursor: pointer; display: grid; justify-items: center; gap: 4px; font: 400 15px/1.2 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.good:hover { background: var(--pop); }
+.good:focus-visible { outline: 3px solid var(--hot); outline-offset: -3px; }
+.good svg { width: 100%; height: 74px; }
+.good small { font: 700 12px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.good.soon small { color: var(--muted); }
+#soon-look svg { display: block; width: 100%; height: min(46vh, 340px); }
 .group { display: flex; flex-direction: column; gap: 12px; }
 .rule { border: 0; border-top: 2px dashed var(--ink); margin: 0; }
 .label, .field > span {
@@ -279,7 +289,8 @@ small { color: var(--muted); font-size: 13px; }
 .words { background: var(--paper); }
 .words label { flex: 1 0 auto; white-space: nowrap; padding-inline: 12px; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-@media (max-width: 760px) { .top .words { order: 4; flex-basis: 100%; } }
+@media (max-width: 1080px) { .top .words { order: 4; flex-basis: 100%; } }
+@media (max-width: 620px) { .words { flex-wrap: wrap; } .words label { flex-basis: 45%; } .words label:nth-of-type(odd) { border-left: 0; } .words label:nth-of-type(n + 3) { border-top: 3px solid var(--ink); } }
 .orders-btn { font-size: 16px; padding: 8px 12px; }
 .cur {
   font: 400 17px var(--display); letter-spacing: 0.05em; color: var(--ink); background-color: var(--paper);
@@ -368,10 +379,7 @@ small { color: var(--muted); font-size: 13px; }
 
 <header class="top">
   <h1 class="logo">POP ART <mark>MIXER</mark></h1>
-  <div class="seg words" role="radiogroup" aria-label="Words">
-    <input type="radio" name="words" id="w-art" value="art" checked><label for="w-art">Art / Marketing</label>
-    <input type="radio" name="words" id="w-love" value="love"><label for="w-love">Love / Sex</label>
-  </div>
+  <div class="seg words" id="words" role="radiogroup" aria-label="Words">  </div>
   <div class="top-right">
     <button id="orders-open" class="btn orders-btn" type="button" hidden>Orders <b id="orders-n">0</b></button>
     <select id="currency" class="cur" aria-label="Currency"></select>
@@ -406,6 +414,7 @@ small { color: var(--muted); font-size: 13px; }
     </div>
   </section>
 
+  <div class="side">
   <aside class="panel" aria-label="Settings">
     <div class="group">
       <span class="label">Make it from</span>
@@ -488,6 +497,8 @@ small { color: var(--muted); font-size: 13px; }
       </div>
     </div>
   </aside>
+  <section class="goods" id="goods" aria-label="Products"></section>
+  </div>
 </main>
 <footer class="foot">Created by Marsita the Ultra &nbsp;·&nbsp; <a href="about.html" target="_blank" rel="noopener">About</a></footer>
 <div class="march" id="march" aria-hidden="true"></div>
@@ -588,6 +599,17 @@ small { color: var(--muted); font-size: 13px; }
   </div>
 </div>
 
+<div class="modal" id="soon" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="soon-title">
+    <h2 id="soon-title"></h2>
+    <div id="soon-look"></div>
+    <p>This is your artwork on it. Not on sale yet. Want the first one? Write to us.</p>
+    <a id="soon-mail" class="btn hot" href="#">I want this</a>
+    <button id="soon-poster" class="btn go" type="button">Buy it as a poster</button>
+    <button id="soon-close" class="btn" type="button">Close</button>
+  </div>
+</div>
+
 <div class="modal" id="ship-ask" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ship-ask-title">
     <h2 id="ship-ask-title">Shipping</h2>
@@ -609,6 +631,10 @@ small { color: var(--muted); font-size: 13px; }
   </div>
 </div>
 
+<!-- a copy of config.json: edit that file, then run `npm run config` -->
+<script type="application/json" id="config">
+{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"step":0.25},"portals":{"everySeconds":[4,9],"openSeconds":0.68,"passSeconds":1.15,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"front":false,"color":"#18C4E0"}}}}}
+</script>
 <script>
 (() => {
   'use strict';
@@ -777,15 +803,13 @@ small { color: var(--muted); font-size: 13px; }
   // server, its prices (worker/shop.js) are shown instead. `payLink` takes a Stripe Payment Link (https://buy.stripe.com/...),
   // one per size because each link carries its own price (in one currency). With no link, Buy reserves the print and charges nothing.
   // Never put a Stripe secret key (sk_...) in this file: everyone who opens the page can read it.
+  // Words, products, prices and the animals come from config.json (`npm run config` copies it into this page).
+  const CONFIG = JSON.parse($('config').textContent);
   const SHOP = {
     currencies: ['EUR', 'GBP', 'USD'],
     currency: 'EUR', // picked on load: the visitor's own choice, else a guess from their country (server) or time zone
-    sizes: [
-      // w × h: the paper in cm. The page is this same A shape, and the print fills the sheet.
-      { id: 'A4', label: 'A4 · 21×29.7 cm', w: 21, h: 29.7, prices: { EUR: 18, GBP: 15, USD: 20 }, payLink: '' },
-      { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 30, GBP: 25, USD: 32 }, payLink: '' },
-      { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 48, GBP: 40, USD: 52 }, payLink: '' },
-    ],
+    // w × h: the paper in cm. The page is this same A shape, and the print fills the sheet.
+    sizes: CONFIG.products.find(p => p.id === 'poster').sizes.map(z => ({ ...z, payLink: '' })),
     shipping: null, // { label, prices: { EUR: 0, ... } }, filled in by the order server
     countries: ['GB', 'IE', 'FR', 'DE', 'NL', 'BE', 'LU', 'AT', 'ES', 'PT', 'IT', 'PL', 'CZ', 'DK', 'SE', 'FI', 'NO', 'US', 'CA'],
     contact: 'marsxrobertson@gmail.com',
@@ -948,6 +972,7 @@ small { color: var(--muted); font-size: 13px; }
     partBoxes = null;
     placeParts();
     if (!els.zoom.hidden) renderZoom();
+    goodsLater();
   }
   function drawArt(tiles, ox, oy, n, T, TH = T) {
     ctx.textBaseline = 'alphabetic';
@@ -1321,10 +1346,13 @@ small { color: var(--muted); font-size: 13px; }
     syncWords();
   }
   // the header switch: ready-made word sets. Swap is on, so each artwork says it both ways round.
-  const WORDS = {
-    art: { top: 'Art', mid: 'is part of | is | consists of', bot: 'Marketing' },
-    love: { top: 'Love', mid: 'is part of | is | consists of', bot: 'Sex' },
-  };
+  const WORDS = Object.fromEntries(CONFIG.words.filter(w => w.on).map(w => [w.id, { top: w.top, mid: w.small, bot: w.bottom }]));
+  $('words').append(...Object.entries(WORDS).flatMap(([k, w]) => {
+    const r = document.createElement('input'), l = document.createElement('label');
+    r.type = 'radio'; r.name = 'words'; r.id = 'w-' + k; r.value = k;
+    l.htmlFor = r.id; l.textContent = `${w.top} / ${w.bot}`;
+    return [r, l];
+  }));
   // lit only while the artwork really shows that set, so custom text, images and QR codes light neither
   function syncWords() {
     for (const [k, w] of Object.entries(WORDS)) {
@@ -1636,7 +1664,56 @@ small { color: var(--muted); font-size: 13px; }
     };
   }
 
+  // ---------- products ----------
+  // Every product shows the artwork that is on the desk right now. Sizes in config.json; only posters are on sale.
+  const ON = (x, y, w) => `<image class="on-it" x="${x}" y="${y}" width="${w}" height="${(w * PAPER).toFixed(2)}" preserveAspectRatio="none"/>`;
+  const thing = body => `<svg viewBox="0 0 100 100" fill="#fff" stroke="#121212" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+  const LOOKS = {
+    poster: thing(`<rect x="20" y="4" width="65" height="92" fill="#121212" opacity="0.9" stroke="none"/>${ON(17, 2, 64)}<rect x="17" y="2" width="64" height="${64 * PAPER}" fill="none"/>`),
+    tshirt: thing(`<path d="M34 8C40 17 60 17 66 8L80 13L97 34L83 46L77 40V95H23V40L17 46L3 34L20 13Z"/><path d="M34 8C40 21 60 21 66 8" fill="none"/>${ON(33, 28, 34)}`),
+    hoodie: thing(`<path d="M31 14L17 19C9 32 5 58 4 84L16 87L23 52V95H77V52L84 87L96 84C95 58 91 32 83 19L69 14Z" fill="#2A2A2E"/><path d="M31 15C31 2 69 2 69 15C66 25 57 29 50 30C43 29 34 25 31 15Z" fill="#2A2A2E"/><path d="M38 15C40 8 60 8 62 15C60 21 55 24 50 25C45 24 40 21 38 15Z" fill="#121212"/><path d="M45 26v9M55 26v9" stroke="#fff" stroke-width="1.8"/>${ON(35, 38, 30)}<path d="M33 95L37 85H63L67 95" fill="none" stroke="#fff" stroke-width="1.6"/>`),
+    mug: thing(`<path d="M70 32C98 26 98 76 69 72" fill="none" stroke-width="11"/><path d="M70 32C98 26 98 76 69 72" fill="none" stroke="#fff" stroke-width="6"/><path d="M12 18V80C12 94 72 94 72 80V18Z"/>${ON(21, 29, 41)}<ellipse cx="42" cy="18" rx="30" ry="7.5"/><ellipse cx="42" cy="18.6" rx="24" ry="4.6" fill="#D9D4CC" stroke-width="1.4"/>`),
+    tote: thing(`<path d="M34 34C34 -5 66 -5 66 34" fill="none" stroke-width="7"/><path d="M34 34C34 -5 66 -5 66 34" fill="none" stroke="#F3E9D6" stroke-width="2.6"/><path d="M17 30H83L87 96H13Z" fill="#F3E9D6"/>${ON(32, 39, 36)}`),
+    cap: thing(`<path d="M14 62C10 26 32 14 50 14C68 14 90 26 86 62C64 54 36 54 14 62Z"/><path d="M32 18C24 30 23 44 25 58M68 18C76 30 77 44 75 58" fill="none" stroke-width="1.4"/><circle cx="50" cy="13" r="3" fill="#121212"/>${ON(39.5, 22, 21)}<path d="M14 62C36 53 64 53 86 62C97 70 98 80 92 84C66 73 34 73 8 84C2 80 3 70 14 62Z" fill="#E8007D"/>`)
+  };
+  let goodsTimer = 0, goodsArt = '';
+  function goodsLater() { clearTimeout(goodsTimer); goodsTimer = setTimeout(dressGoods, 120); }
+  function dressGoods() {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = 300; c.height = Math.round(300 * PAPER);
+    g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, c.width, c.height);
+    goodsArt = c.toDataURL('image/jpeg', 0.85);
+    document.querySelectorAll('.on-it').forEach(i => i.setAttribute('href', goodsArt));
+  }
+  function renderGoods() {
+    $('goods').replaceChildren(...CONFIG.products.map(p => {
+      const b = document.createElement('button'), name = document.createElement('span'), note = document.createElement('small');
+      b.type = 'button'; b.className = 'good' + (p.on ? '' : ' soon'); b.innerHTML = LOOKS[p.id];
+      name.textContent = p.name;
+      note.textContent = p.on ? 'from ' + money(Math.min(...SHOP.sizes.filter(z => z.id !== 'test').map(priceOf))) : 'Soon';
+      b.append(name, note);
+      b.addEventListener('click', () => (p.on ? els.buyMain.click() : openSoon(p, b)));
+      return b;
+    }));
+    if (goodsArt) dressGoods();
+  }
+  let soonFrom = null;
+  function openSoon(p, from) {
+    soonFrom = from;
+    $('soon-title').textContent = p.name;
+    $('soon-look').innerHTML = LOOKS[p.id];
+    dressGoods();
+    $('soon-mail').href = `mailto:${SHOP.contact}?subject=${encodeURIComponent(`I want the ${p.name.toLowerCase()}`)}`;
+    $('soon').hidden = false;
+    $('soon-poster').focus();
+  }
+  function closeSoon() { $('soon').hidden = true; if (soonFrom && soonFrom.isConnected) soonFrom.focus(); }
+  $('soon-close').addEventListener('click', closeSoon);
+  $('soon-poster').addEventListener('click', () => { closeSoon(); els.buyMain.click(); });
+  $('soon').addEventListener('click', e => { if (e.target === $('soon')) closeSoon(); });
+
   function renderSizes() {
+    renderGoods();
     const was = document.querySelector('input[name="size"]:checked');
     const keep = was && sizeOf(was.value) ? was.value : (SHOP.sizes[Math.min(1, SHOP.sizes.length - 1)] || {}).id;
     els.buySizes.replaceChildren(...SHOP.sizes.flatMap((s, i) => {
@@ -2123,6 +2200,7 @@ small { color: var(--muted); font-size: 13px; }
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!els.shipAsk.hidden) { if (e.key === 'Escape') closeShipAsk(); return; }
+    if (!$('soon').hidden) { if (e.key === 'Escape') closeSoon(); return; }
     if (!els.modal.hidden) { if (e.key === 'Escape') closeModal(); return; }
     if (!els.buy.hidden) { if (e.key === 'Escape') closeBuy(); return; }
     if (!els.orders.hidden) { if (e.key === 'Escape') closeOrders(); return; }
@@ -2141,31 +2219,31 @@ small { color: var(--muted); font-size: 13px; }
   document.addEventListener('keyup', e => { if (e.code === 'Space' && !typing(e.target)) e.preventDefault(); });
 
   // ---------- the protest ----------
-  const sign = (x, fill, hand) => `<path d="M${x + 27} 26L${hand}" stroke-width="3"/><rect x="${x}" y="4" width="54" height="23" fill="${fill}"/><text x="${x + 27}" y="21.5" fill="#121212" stroke="none">BUY ME</text>`;
+  const PROTEST = CONFIG.protest, VARY = PROTEST.vary, HOLES = PROTEST.portals;
+  // Each animal is drawn once; its sign is added per individual (join), so no two hold it quite the same way.
+  // .behind and .before are where the sign goes: behind the body, or over an ear or a face. .leg swings from its data-hip.
   const svg = body => `<svg viewBox="0 0 112 85" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="turn">${body}</g></svg>`;
   const FLAMINGO = svg(`
-    <g class="step-a"><path d="M40 60L48 71L44 82h7M46 60L38 71L32 81h7"/></g>
-    <g class="step-b"><path d="M42 60L43 71L41 82h7M46 60L50 68L42 73h6"/></g>
-    ${sign(6, '#FFD60A', '38 50')}
+    <g class="leg" data-hip="58"><path d="M41 58L43 70L41 82h7"/></g><g class="leg" data-hip="58"><path d="M46 58L49 70L46 82h7"/></g>
+    <g class="behind"></g>
     <path d="M58 51C74 48 58 34 66 25" stroke-width="10"/><path d="M57 51C74 48 58 34 66 25" stroke="#FF5FB0" stroke-width="5.8"/>
     <path d="M22 46C30 36 52 36 60 48C62 58 50 64 40 62C32 61 26 55 16 54C20 52 20 49 22 46Z" fill="#FF5FB0"/>
     <path d="M30 49C36 44 46 46 49 52C43 57 35 56 30 49Z" fill="#E8007D"/>
     <path d="M75 17C84 17 86 24 82 31C80 28 77 26 73 26Z" fill="#fff"/><path d="M83.5 23C85 26 84 29 82 31C81 29 80 28 79 27Z" fill="#121212"/>
-    <circle cx="69" cy="21" r="7.6" fill="#FF5FB0"/><circle cx="71" cy="19.5" r="1.3" fill="#121212" stroke="none"/>`);
+    <circle cx="69" cy="21" r="7.6" fill="#FF5FB0"/><circle cx="71" cy="19.5" r="1.3" fill="#121212" stroke="none"/><g class="before"></g>`);
   const RABBIT = svg(`
-    ${sign(54, '#FFFFFF', '58 60')}
+    <g class="behind"></g>
     <circle cx="15" cy="67" r="5.5" fill="#fff"/>
-    <g class="paw"><path d="M26 76c-2 6-1 7 2.5 7h9" fill="#fff"/></g><g class="paw"><path d="M37 76c-1 6 0 7 2.5 7h8" fill="#fff"/></g>
+    <g class="leg" data-hip="76"><path d="M26 76c-2 6-1 7 2.5 7h9" fill="#fff"/></g><g class="leg" data-hip="76"><path d="M37 76c-1 6 0 7 2.5 7h8" fill="#fff"/></g>
     <path d="M18 67C18 53 27 48 34 48C43 48 48 56 47 66C46 76 40 79 32 79C23 79 18 75 18 67Z" fill="#fff"/>
     <path d="M30 28C22 14 22 4 27 3C33 3 35 15 36 27Z" fill="#fff"/><path d="M38 27C36 13 39 3 44 4C49 6 46 19 43 28Z" fill="#fff"/>
     <path d="M30 22C27 14 27 9 28 8M41 22C41 14 42 10 43 9" stroke="#FF5FB0" stroke-width="2.6"/>
     <path d="M24 38C24 29 31 25 38 25C46 25 51 31 51 38C51 46 45 50 38 50C30 50 24 46 24 38Z" fill="#fff"/>
     <circle cx="42" cy="36" r="1.7" fill="#121212" stroke="none"/><path d="M49.5 38.5l3 1.5-3 2z" fill="#FF5FB0" stroke-width="1.4"/><path d="M44 44c2 1 3 0 4-1" stroke-width="1.6"/>
-    <path d="M40 60C46 64 52 63 58 59" stroke-width="7.5"/><path d="M40 60C46 64 52 63 58 59" stroke="#fff" stroke-width="3.4"/>`);
+    <path d="M40 60C46 64 52 63 58 59" stroke-width="7.5"/><path d="M40 60C46 64 52 63 58 59" stroke="#fff" stroke-width="3.4"/><g class="before"></g>`);
   const BEAR = svg(`
-    ${sign(54, '#6FE3C1', '58 58')}
-    <g class="step-a"><path d="M20 72c-5 5-5 10 0 10h8M38 72c0 7 0 10 4 10h7" fill="#C98A4B" stroke-width="2.2"/></g>
-    <g class="step-b"><path d="M25 73c-1 6-1 9 3 9h8M36 73c-2 6-2 9 1 9h8" fill="#C98A4B"/></g>
+    <g class="behind"></g>
+    <g class="leg" data-hip="71"><path d="M21 71c-3 7-2 11 2 11h9" fill="#C98A4B"/></g><g class="leg" data-hip="71"><path d="M37 71c-1 7 0 11 3 11h9" fill="#C98A4B"/></g>
     <path d="M16 63C16 52 24 46 33 46C42 46 49 52 49 63C49 73 42 77 32 77C22 77 16 73 16 63Z" fill="#C98A4B"/>
     <path d="M29 63C29 56 34 53 39 54C44 56 45 66 41 71C35 73 29 70 29 63Z" fill="#F6DDB8" stroke="none"/>
     <circle cx="23" cy="22" r="5.6" fill="#C98A4B"/><circle cx="44" cy="20" r="5.6" fill="#C98A4B"/>
@@ -2173,23 +2251,23 @@ small { color: var(--muted); font-size: 13px; }
     <path d="M19 34C19 24 26 19 34 19C43 19 50 25 50 34C50 44 43 49 34 49C25 49 19 44 19 34Z" fill="#C98A4B"/>
     <ellipse cx="43" cy="39" rx="7.5" ry="5.6" fill="#F6DDB8"/><path d="M42.5 35.5h6l-2.6 3.4z" fill="#121212" stroke-width="1.4"/>
     <circle cx="36" cy="31" r="1.8" fill="#121212" stroke="none"/><circle cx="45.5" cy="30" r="1.8" fill="#121212" stroke="none"/>
-    <path d="M38 58C44 62 51 62 58 57" stroke-width="9"/><path d="M38 58C44 62 51 62 58 57" stroke="#C98A4B" stroke-width="4.8"/>`);
+    <path d="M38 58C44 62 51 62 58 57" stroke-width="9"/><path d="M38 58C44 62 51 62 58 57" stroke="#C98A4B" stroke-width="4.8"/><g class="before"></g>`);
   // the octopus never touches the ground: it hovers over its own shadow
   const OCTOPUS = svg(`
     <ellipse class="shade" cx="32" cy="82" rx="17" ry="2.2" fill="#121212" fill-opacity="0.22" stroke="none"/>
     <g class="float">
-      ${sign(54, '#FF5FB0', '58 50')}
+      <g class="behind"></g>
       <g class="step-a"><path d="M17 46C8 50 14 58 6 62M22 50C16 58 23 63 16 71M31 52C27 60 35 65 29 74M39 51C38 60 46 62 42 71" stroke-width="7.6"/><path d="M17 46C8 50 14 58 6 62M22 50C16 58 23 63 16 71M31 52C27 60 35 65 29 74M39 51C38 60 46 62 42 71" stroke="#A56BFF" stroke-width="3.6"/></g>
       <g class="step-b"><path d="M17 46C10 53 5 50 4 57M22 50C20 60 13 60 13 69M31 52C34 61 26 65 32 74M39 51C44 59 39 64 47 69" stroke-width="7.6"/><path d="M17 46C10 53 5 50 4 57M22 50C20 60 13 60 13 69M31 52C34 61 26 65 32 74M39 51C44 59 39 64 47 69" stroke="#A56BFF" stroke-width="3.6"/></g>
       <path d="M43 46C49 53 53 54 58 49" stroke-width="7.6"/><path d="M43 46C49 53 53 54 58 49" stroke="#A56BFF" stroke-width="3.6"/>
       <path d="M13 47C15 41 10 36 10 27C10 14 19 7 30 7C42 7 50 15 50 27C50 36 45 41 47 47C42 54 18 54 13 47Z" fill="#A56BFF"/>
       <circle cx="29" cy="31" r="5.4" fill="#fff"/><circle cx="42" cy="31" r="5.4" fill="#fff"/><circle cx="31" cy="31.5" r="2.3" fill="#121212" stroke="none"/><circle cx="44" cy="31.5" r="2.3" fill="#121212" stroke="none"/>
-      <path d="M33 41c2 2.4 5 2.4 7 0" stroke-width="1.8"/><path d="M18 17c2-3 4-4 7-5" stroke="#E3D0FF" stroke-width="2.6"/>
+      <path d="M33 41c2 2.4 5 2.4 7 0" stroke-width="1.8"/><path d="M18 17c2-3 4-4 7-5" stroke="#E3D0FF" stroke-width="2.6"/><g class="before"></g>
     </g>`);
   const PHOENIX = svg(`
-    <ellipse class="shade" cx="36" cy="82" rx="16" ry="2.2" fill="#121212" fill-opacity="0.22" stroke="none"/>
+    <ellipse class="shade" cx="40" cy="98" rx="16" ry="2.2" fill="#121212" fill-opacity="0.22" stroke="none"/>
     <g class="float">
-      ${sign(54, '#18C4E0', '53 60')}
+      <g class="behind"></g>
       <path d="M26 50C16 50 12 42 2 43C6 48 5 50 1 53C8 55 8 58 3 64C11 64 13 66 11 73C20 70 26 64 32 58Z" fill="#FF6200"/>
       <path d="M26 52C18 52 15 48 9 48C13 52 13 56 10 60C16 60 17 62 17 66C22 64 26 60 30 57Z" fill="#FFD60A" stroke="none"/>
       <path d="M42 59l3 7M47 57l6 4" stroke-width="2.4"/>
@@ -2198,40 +2276,42 @@ small { color: var(--muted); font-size: 13px; }
       <path d="M55 25L63 29L54 32Z" fill="#FFD60A"/><circle cx="49.5" cy="26.5" r="1.7" fill="#121212" stroke="none"/>
       <path d="M46 42C49 46 48 53 42 57" stroke="#FFD60A" stroke-width="2.6"/>
       <g class="step-a"><path d="M40 47C34 42 32 28 22 14C21 20 18 20 13 17C15 23 12 25 7 25C11 29 11 32 7 35C14 36 17 46 27 53C33 55 39 53 40 47Z" fill="#FF6200"/><path d="M35 46C30 40 28 32 22 25C22 31 19 31 17 31C22 38 25 46 31 49Z" fill="#FFD60A" stroke="none"/></g>
-      <g class="step-b"><path d="M41 45C33 40 22 42 9 52C14 53 15 56 13 60C19 58 21 61 21 66C25 63 28 64 30 68C33 61 42 56 41 45Z" fill="#FF6200"/><path d="M36 48C31 46 25 48 19 53C23 54 24 56 25 59C29 58 35 54 36 48Z" fill="#FFD60A" stroke="none"/></g>
+      <g class="step-b"><path d="M41 45C33 40 22 42 9 52C14 53 15 56 13 60C19 58 21 61 21 66C25 63 28 64 30 68C33 61 42 56 41 45Z" fill="#FF6200"/><path d="M36 48C31 46 25 48 19 53C23 54 24 56 25 59C29 58 35 54 36 48Z" fill="#FFD60A" stroke="none"/></g><g class="before"></g>
     </g>`);
-  const CROWD = [['flamingo', FLAMINGO], ['bear', BEAR], ['octopus', OCTOPUS], ['rabbit', RABBIT], ['phoenix', PHOENIX]];
+  const ART = { flamingo: FLAMINGO, bear: BEAR, octopus: OCTOPUS, rabbit: RABBIT, phoenix: PHOENIX };
+  const HAND = { flamingo: [38, 50], bear: [58, 58], octopus: [58, 50], rabbit: [58, 60], phoenix: [49, 64] }; // where the stick is held
+  const CROWD = Object.keys(PROTEST.animals).filter(k => PROTEST.animals[k].on).map(k => [k, ART[k]]);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const rand = (a, b) => a + Math.random() * (b - a);
-  let crowd = [], portals = [], last = 0, base = 0, nextPortal = 5;
+  let crowd = [], portals = [], last = 0, base = 0, nextPortal = HOLES.everySeconds[0];
   // Trace an animal's outline once: points along every line of the drawing, each with half its line's thickness.
-  // Only the points that can ever stick out furthest are kept (the body tilts by 2 degrees at most).
+  // Only the points that can ever stick out furthest are kept (the body tilts by 3 degrees at most).
   const outlines = {};
   function outline(kind, el) {
     if (outlines[kind]) return outlines[kind];
-    const pts = [];
+    const pts = [], legs = [...el.querySelectorAll('.leg')];
     el.querySelectorAll('path, rect, circle, ellipse').forEach(g => {
-      if (g.matches('.shade')) return; // a shadow is not a limb: nobody bounces off it
+      if (g.matches('.shade') || g.closest('.sign')) return; // a shadow is not a limb; the sign is added per animal
       const cs = getComputedStyle(g), half = cs.stroke === 'none' ? 0 : parseFloat(cs.strokeWidth) / 2, len = g.getTotalLength();
-      const step = g.closest('.step-a') ? 0 : g.closest('.step-b') ? 1 : -1;
-      for (let d = 0; d <= len; d += 0.5) { const q = g.getPointAtLength(d); pts.push({ x: q.x, y: q.y, half, step }); }
+      const step = g.closest('.step-a') ? 0 : g.closest('.step-b') ? 1 : -1, leg = legs.indexOf(g.closest('.leg'));
+      for (let d = 0; d <= len; d += 0.5) { const q = g.getPointAtLength(d); pts.push({ x: q.x, y: q.y, half, step, leg }); }
     });
     const keep = new Set();
-    for (const step of [0, 1]) {
-      const set = pts.filter(q => q.step === step || q.step === -1);
+    for (const part of [q => q.leg < 0 && q.step !== 1, q => q.leg < 0 && q.step !== 0, ...legs.map((_, i) => q => q.leg === i)]) {
+      const set = pts.filter(part);
       for (let side = 0; side < 360; side += 90) for (let tilt = -3; tilt <= 3; tilt += 0.5) {
         const a = (side + tilt) * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
         keep.add(set.reduce((best, q) => (q.x * cx + q.y * cy + q.half > best.x * cx + best.y * cy + best.half ? q : best)));
       }
     }
-    return outlines[kind] = [...keep];
+    return outlines[kind] = [...keep].map(q => (q.leg < 0 ? q : { ...q, down: q.y - legs[q.leg].dataset.hip }));
   }
   // where the drawing really ends right now, in pixels from the animal's own corner, for the pose it is in
   function reach(m) {
     const f = m.k * m.scale, cos = Math.cos(m.tilt), sin = Math.sin(m.tilt), b = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 };
     for (const q of m.outline) {
       if (q.step >= 0 && q.step !== m.step) continue;
-      let x = q.x, y = q.y + (m.flies ? m.lift : 0);
+      let x = q.leg >= 0 ? q.x + m.lean[q.leg] * q.down : q.x, y = q.y + (m.flies ? m.lift : 0);
       if (m.side < 0) x = 112 - x;
       if (!m.flies) { const dx = x - 56, dy = y - 85; x = 56 + dx * cos - dy * sin; y = 85 + dx * sin + dy * cos + m.lift; }
       b.l = Math.min(b.l, x - q.half); b.r = Math.max(b.r, x + q.half); b.t = Math.min(b.t, y - q.half); b.b = Math.max(b.b, y + q.half);
@@ -2241,7 +2321,6 @@ small { color: var(--muted); font-size: 13px; }
   }
   // They glide in straight lines and bounce, like the old DVD logo, each kind at its own pace (pixels a second).
   // Every few seconds somebody changes their mind: a new direction, a new speed, or a short stop.
-  const PACE = { flamingo: 40, bear: 26, octopus: 32, rabbit: 64, phoenix: 78 };
   function rethink(m) {
     m.next = rand(4, 11);
     if (!m.flies && Math.random() < 0.15) { m.goX = m.goY = 0; m.next = rand(0.6, 1.8); return; }
@@ -2249,18 +2328,18 @@ small { color: var(--muted); font-size: 13px; }
     // someone right beside you? usually step away, so the signs stay readable
     const close = crowd.filter(o => o !== m && Math.abs(o.x - m.x) < m.w).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
     if (close && Math.random() < 0.75) way = m.x < close.x ? -1 : 1;
-    const speed = PACE[m.kind] * rand(0.75, 1.35) * m.k;
+    const speed = m.is.pace * rand(0.75, 1.35) * m.k;
     m.goX = way * speed;
     m.goY = speed * rand(0.3, 0.65) * (Math.random() < 0.5 ? -1 : 1);
   }
   function pose(m, dt) {
     m.busy += ((Math.hypot(m.vx, m.vy) > 5 ? 1 : 0) - m.busy) * Math.min(1, dt * 8); // standing still calms the legs
     m.clock += dt * (m.flies ? 1 : m.busy * Math.max(0.8, Math.min(2.4, Math.hypot(m.vx, m.vy) / 45))); // quicker feet at speed
-    const w = Math.sin(m.clock * (m.kind === 'rabbit' ? 4.5 : m.flies ? 1.9 : 5.2));
-    m.lift = m.flies ? w * 4 - 1 : m.kind === 'rabbit' ? -1.3 * (1 + w) : // the rabbit glides in a soft wave, no hard hops
-       -2 * Math.abs(w);
-    m.tilt = m.flies || m.kind === 'rabbit' ? 0 : w * 2 * Math.PI / 180;
-    m.paw = 3 * Math.cos(m.clock * 4.5);
+    const w = Math.sin(m.clock * m.is.beat);
+    m.lift = m.flies ? w * m.is.bob / 2 - 1 : -m.is.bob / 2 * (1 + w); // a soft wave, no hard steps
+    m.tilt = m.is.tilt * w * Math.PI / 180;
+    // legs swing from the hip and stay on the ground: a slope, so the foot moves most and the hip not at all
+    m.lean = m.legs.map((l, i) => (m.stride * Math.cos(m.clock * m.is.beat + i * m.is.legs.offset) + (i ? 1 : -1) * m.stance) / (83 - l.dataset.hip));
     m.shade = 0.8 + w * 0.2;
     m.step = Math.floor(m.clock / (m.kind === 'phoenix' ? 0.18 : 0.3)) % 2;
   }
@@ -2291,9 +2370,9 @@ small { color: var(--muted); font-size: 13px; }
     m.el.style.zIndex = Math.max(0, Math.round(m.y + 85 * m.k * m.scale));
     m.el.classList.toggle('left', m.side < 0);
     m.el.classList.toggle('b', m.step === 1);
-    m.paws.forEach((g, i) => g.setAttribute('transform', `translate(${(i ? -m.paw : m.paw).toFixed(2)} 0)`));
+    m.legs.forEach((l, i) => l.setAttribute('transform', `matrix(1 0 ${m.lean[i].toFixed(4)} 1 ${(-m.lean[i] * l.dataset.hip).toFixed(3)} 0)`));
     if (m.flies) {
-      const low = Math.min(0, (m.high - m.y) / (m.k * m.scale) - 84.4); // the shadow stays on the street, even right at its edge
+      const low = Math.min(0, (m.high - m.y) / (m.k * m.scale) - m.shadeY - 2.4); // the shadow stays on the street, even right at its edge
       m.float.setAttribute('transform', `translate(0 ${m.lift.toFixed(2)})`);
       m.shadow.setAttribute('transform', `translate(${m.shadeX} ${low.toFixed(2)}) scale(${m.shade.toFixed(3)} 1) translate(${-m.shadeX} 0)`);
       m.shadow.style.visibility = w ? 'hidden' : '';
@@ -2350,10 +2429,10 @@ small { color: var(--muted); font-size: 13px; }
       c.shadowColor = '#39C6FF'; c.shadowBlur = n ? 0 : 4 * px; c.stroke(); c.shadowBlur = 0;
     });
   }
-  const OPEN = 0.68, PASS = 1.15; // seconds: the hole opens, someone passes through, the hole closes
+  const OPEN = HOLES.openSeconds, PASS = HOLES.passSeconds; // seconds: the hole opens, someone passes through, the hole closes
   const middle = m => [m.x + 56 * m.k * m.scale, m.y + 45 * m.k * m.scale];
   function openHole(m, dir, then) {
-    const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(0.95, 1.5)), el = document.createElement('canvas'); // every portal has its own size
+    const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(...HOLES.size)), el = document.createElement('canvas'); // every portal has its own size
     const size = rim * 100 / 46; // the canvas leaves room for the glow
     el.className = 'portal'; el.width = el.height = Math.round(size * Math.min(2, devicePixelRatio || 1));
     el.style.cssText = `width: ${size}px; height: ${size}px; margin: ${-size / 2}px 0 0 ${-size / 2}px`;
@@ -2381,7 +2460,7 @@ small { color: var(--muted); font-size: 13px; }
   }
   // Someone leaves, someone arrives, or someone jumps to another spot. The crowd stays within one of its usual size.
   function portalTime() {
-    nextPortal = rand(4, 9);
+    nextPortal = rand(...HOLES.everySeconds);
     const free = crowd.filter(m => !m.warp), n = crowd.length;
     const roll = Math.random(), act = n > base ? 'leave' : n < base ? 'arrive' : roll < 0.4 ? 'jump' : roll < 0.7 ? 'leave' : 'arrive';
     if (act === 'arrive') {
@@ -2414,14 +2493,23 @@ small { color: var(--muted); font-size: 13px; }
       place(m);
     }
   }
-  function join([kind, art], x, y, size = rand(0.9, 1.1)) { // nobody is quite the same size: up to about 20% apart
+  function join([kind, art], x, y, size = 1 + rand(-VARY.size, VARY.size)) { // nobody is quite the same size
     const box = $('march'), wide = fillMarch.wide, high = fillMarch.high, each = (innerWidth <= 480 ? 86 : 112) * size, k = each / 112;
     const el = document.createElement('div');
     el.className = 'marcher ' + kind; el.innerHTML = art; el.style.width = each + 'px';
     box.appendChild(el);
+    const is = PROTEST.animals[kind], give = v => rand(-v, v);
+    // this one's own sign: its place, its angle, held in the hand and drawn behind the body or over it
+    const sx = is.sign.x + give(VARY.signX), sy = is.sign.y + give(VARY.signY), angle = is.sign.angle + give(VARY.signAngle), wide2 = PROTEST.signText.length * 4.5, [hx, hy] = HAND[kind];
+    const NS = '<g class="sign" transform="rotate(' + angle.toFixed(2) + ' ' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ')">';
+    el.querySelector('.behind').innerHTML = `<path class="sign" d="M${sx.toFixed(2)} ${sy.toFixed(2)}L${hx} ${hy}" stroke-width="3"/>`;
+    el.querySelector(is.sign.front ? '.before' : '.behind').innerHTML += `${NS}<rect x="${(sx - wide2).toFixed(2)}" y="${(sy - 11.5).toFixed(2)}" width="${wide2 * 2}" height="23" fill="${is.sign.color}"/><text x="${sx.toFixed(2)}" y="${(sy + 6).toFixed(2)}" fill="#121212" stroke="none">${PROTEST.signText}</text></g>`;
+    const ca = Math.cos(angle * Math.PI / 180), sa = Math.sin(angle * Math.PI / 180);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: sx + i * wide2 * ca - j * 11.5 * sa, y: sy + i * wide2 * sa + j * 11.5 * ca, half: 1.1, step: -1, leg: -1 }));
     const shadow = el.querySelector('.shade'), span = Math.max(1, high - 85 * k);
-    const m = { el, kind, size, k, w: each, wide, high, span, outline: outline(kind, el), flies: !!shadow, svg: el.firstElementChild, paws: el.querySelectorAll('.paw'), paw: 0,
-      float: el.querySelector('.float'), shadow, shadeX: shadow ? +shadow.getAttribute('cx') : 0,
+    const m = { el, kind, is, size, k, w: each, wide, high, span, outline: [...outline(kind, el), ...corners], flies: !!shadow, svg: el.firstElementChild, legs: [...el.querySelectorAll('.leg')], lean: [],
+      stride: is.legs ? is.legs.swing * (1 + give(VARY.step)) : 0, stance: is.legs ? is.legs.stance + give(VARY.step * 4) : 0,
+      float: el.querySelector('.float'), shadow, shadeX: shadow ? +shadow.getAttribute('cx') : 0, shadeY: shadow ? +shadow.getAttribute('cy') : 0,
       x: x === undefined ? rand(0, wide - each) : x, y: y === undefined ? rand(0, span) : y, vx: 0, vy: 0, goX: 0, goY: 0,
       side: Math.random() < 0.5 ? -1 : 1, next: 0, clock: rand(0, 9), busy: 1, warp: null, kicked: 0 };
     crowd.push(m);
@@ -2433,7 +2521,7 @@ small { color: var(--muted); font-size: 13px; }
     if (fillMarch.wide === wide && Math.abs(fillMarch.high - high) < 2) return;
     fillMarch.wide = wide; fillMarch.high = high;
     const each = innerWidth <= 480 ? 86 : 112;
-    base = Math.max(CROWD.length, Math.round(wide / (each * 1.2)));
+    base = Math.max(CROWD.length, Math.round(wide / (each * PROTEST.spacing)));
     box.replaceChildren(); crowd = []; portals = [];
     for (let i = 0; i < base; i++) place(join(CROWD[i % CROWD.length], (i + 0.5) * wide / base - each / 2 + rand(-15, 15)));
   }
@@ -2458,7 +2546,7 @@ small { color: var(--muted); font-size: 13px; }
       let dx = mx / fast + ((l + r) / 2 - x) / 120, dy = my / fast + ((t + d) / 2 - y) / 120;
       const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
       m.kicked = e.timeStamp; m.vx = dx * power; m.vy = dy * power;
-      const pace = PACE[m.kind] * m.k;
+      const pace = m.is.pace * m.k;
       m.goX = (dx < 0 ? -1 : 1) * pace; m.goY = (dy < 0 ? -1 : 1) * pace * 0.5; m.next = rand(3, 7);
     }
   });

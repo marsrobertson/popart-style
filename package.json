@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test/worker.test.js && node test/about.test.js"
+    "config": "node scripts/config.mjs",
+    "test": "node scripts/config.mjs --check && node test/worker.test.js && node test/about.test.js"
   },
   "devDependencies": {
     "wrangler": "^4"

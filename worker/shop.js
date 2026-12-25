@@ -1,18 +1,17 @@
 // Shop settings used by the order server. These prices are what Stripe charges: the page shows them,
 // but a price sent by the browser is never trusted. Prices are in major units (55 = €55.00).
 // Placeholders: set your own before going live.
+import config from '../config.json' with { type: 'json' };
+
 export const SHOP = {
   currencies: ['EUR', 'GBP', 'USD'],
   defaultCurrency: 'EUR',
   productName: 'Pop Art Mixer print',
   // Standard poster paper, w × h in cm. The print fills the sheet edge to edge: each tile stretches to the paper's
   // shape with its design centred, and the print file is made at exactly this size.
+  // The sizes and prices themselves are in config.json, which the page shows too.
   // GBP is the ladder: 15, 25, 40. EUR and USD are that ladder at 1 GBP = 1.1926 EUR = 1.2774 USD, rounded up.
-  sizes: [
-    { id: 'A4', label: 'A4 · 21×29.7 cm', w: 21, h: 29.7, prices: { EUR: 18, GBP: 15, USD: 20 } },
-    { id: 'A3', label: 'A3 · 29.7×42 cm', w: 29.7, h: 42, prices: { EUR: 30, GBP: 25, USD: 32 } },
-    { id: 'A2', label: 'A2 · 42×59.4 cm', w: 42, h: 59.4, prices: { EUR: 48, GBP: 40, USD: 52 } },
-  ],
+  sizes: config.products.find(p => p.id === 'poster').sizes,
   // A real €1 / £1 / $1 payment for testing the whole flow in live mode. Hidden: it only appears on the private link
   // /?test=<TEST_KEY> (TEST_KEY is a Worker secret). Orders for it are marked test: true and are not printed.
   testSize: { id: 'test', label: 'Test order', w: 29.7, h: 42, prices: { EUR: 1, GBP: 1, USD: 1 }, test: true },

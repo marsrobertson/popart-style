@@ -4,6 +4,28 @@ Press **Random** until the colours look good, then press **Save**. No thinking r
 
 One self-contained page (`index.html`): open it in a browser, or serve the repo root with GitHub Pages.
 
+## config.json
+
+Words, products, poster prices and the animals are all in `config.json`. Edit it, then:
+
+```bash
+npm run config && npm test
+```
+
+The first command checks the file, says what is wrong in plain words, and copies it into `index.html`. Then deploy.
+
+| Setting | What it does |
+| --- | --- |
+| `words[]` | The sets in the header switch. `small` holds the options, split by `\|`. `on: false` hides a set. |
+| `products[]` | The six products under the settings. `on: false` shows "Soon". Checkout only sells the poster so far, so the others must stay off. |
+| `products[0].sizes[]` | Poster sizes in cm and prices. **These are what Stripe charges.** A new size also needs a Gelato product id in `worker/shop.js`. |
+| `protest.signText`, `spacing` | The words on the signs; animals per width (bigger = fewer). |
+| `protest.vary` | How much individuals of one kind differ: size (0.1 = ±10%), sign place, sign angle in degrees, step length. |
+| `protest.portals` | How often a portal opens, how long it takes to open and to let someone through, how big it gets. |
+| `animals.*.pace`, `beat`, `bob`, `tilt` | Speed in pixels a second, step rhythm, up and down movement, sway in degrees (3 at most). |
+| `animals.*.sign` | Centre of the sign on a 112 × 85 drawing, its angle, its colour, and `front`: over the ear or face, or behind the body. |
+| `animals.*.legs` | How far the feet swing, how far apart in rhythm the two legs are, and how wide it stands. |
+
 ## What it does
 
 - **Text**: two big lines plus a small line (`ART / is part of / MARKETING`). Put `|` between options in the small line (`is part of | is`) and each tile picks one. Turn on "swap" and every other tile flips the big lines, so you get "ART IS MARKETING" next to "MARKETING IS ART".
@@ -40,7 +62,7 @@ Settings live in `SHOP` near the top of the script in `index.html`:
 
 | Setting | What it does |
 |---|---|
-| `currencies`, `sizes[].prices` | Prices per currency (EUR, GBP, USD). **Placeholders**; with the order server, `worker/shop.js` sets the real ones. |
+| `currencies`, `sizes[].prices` | Prices per currency (EUR, GBP, USD). **Placeholders**; poster sizes and prices live in `config.json`, for the page and the order server alike. |
 | `sizes[].payLink` | A [Stripe Payment Link](https://docs.stripe.com/payment-links) per size. Empty = Buy **reserves** the print, asks for an email and charges nothing. |
 | `api` | Where the order server lives (default `/api`, the same site). If a server answers there with card payment on, its sizes and prices replace the ones in `SHOP` and Buy goes to Stripe Checkout. See **Selling with Cloudflare and Stripe** below. |
 
@@ -65,7 +87,7 @@ Without the order server, the page cannot see whether a Stripe payment succeeded
 
 **How a sale goes**
 
-1. Buy → **Continue to payment**. The page sends the artwork (thumbnail, recipe, photo crop in Image mode) and the size. The server ignores any price from the browser: it takes the price from `worker/shop.js`, saves the order, opens a Stripe Checkout Session and replies with its address.
+1. Buy → **Continue to payment**. The page sends the artwork (thumbnail, recipe, photo crop in Image mode) and the size. The server ignores any price from the browser: it takes the price from `config.json`, saves the order, opens a Stripe Checkout Session and replies with its address.
 2. The buyer pays on Stripe's page. Stripe collects the email and delivery address and emails the receipt.
 3. Stripe sends the buyer back to `/?order=PM-XXXXXX&paid=1`. The page asks the server, the server asks Stripe directly, and the buyer sees **Paid. Thank you!**
 4. Separately, Stripe's webhook tells the server the order is paid, even if the buyer closed the tab. Paid orders are kept; unpaid ones are deleted after 7 days.
@@ -87,7 +109,7 @@ npx wrangler login
 npx wrangler kv namespace create ORDERS
 ```
 
-Paste the `id` it prints into `wrangler.jsonc` (replacing `REPLACE_WITH_KV_NAMESPACE_ID`). Then set prices in `worker/shop.js` and add the secrets. Each command asks you to paste the value, so it never lands in a file or your shell history. Use your Stripe secret key (`sk_live_...`, or a test key `sk_test_...` if you prefer Stripe's test mode):
+Paste the `id` it prints into `wrangler.jsonc` (replacing `REPLACE_WITH_KV_NAMESPACE_ID`). Then set prices in `config.json` (then `npm run config`) and add the secrets. Each command asks you to paste the value, so it never lands in a file or your shell history. Use your Stripe secret key (`sk_live_...`, or a test key `sk_test_...` if you prefer Stripe's test mode):
 
 ```bash
 npx wrangler secret put STRIPE_SECRET_KEY

@@ -1,0 +1,55 @@
+{
+  "about": "The one place for words, products, prices and the animals. Edit this file, then run: npm run config && npm test. The first command checks it and copies it into index.html; the order server reads poster prices straight from here. What each setting means: README.md, 'config.json'.",
+  "words": [
+    { "id": "art", "on": true, "top": "Art", "small": "is part of | is | consists of", "bottom": "Marketing" },
+    { "id": "love", "on": true, "top": "Love", "small": "is part of | is | consists of", "bottom": "Sex" },
+    { "id": "propaganda", "on": true, "top": "Propaganda", "small": "is part of | is | consists of", "bottom": "War" },
+    { "id": "vibe", "on": true, "top": "Vibe", "small": "is part of | is | consists of", "bottom": "Energy" }
+  ],
+  "products": [
+    {
+      "id": "poster", "name": "Poster", "on": true,
+      "sizes": [
+        { "id": "A4", "label": "A4 · 21×29.7 cm", "w": 21, "h": 29.7, "prices": { "EUR": 18, "GBP": 15, "USD": 20 } },
+        { "id": "A3", "label": "A3 · 29.7×42 cm", "w": 29.7, "h": 42, "prices": { "EUR": 30, "GBP": 25, "USD": 32 } },
+        { "id": "A2", "label": "A2 · 42×59.4 cm", "w": 42, "h": 59.4, "prices": { "EUR": 48, "GBP": 40, "USD": 52 } }
+      ]
+    },
+    { "id": "tshirt", "name": "T-shirt", "on": false },
+    { "id": "hoodie", "name": "Hoodie", "on": false },
+    { "id": "mug", "name": "Mug", "on": false },
+    { "id": "tote", "name": "Tote bag", "on": false },
+    { "id": "cap", "name": "Cap", "on": false }
+  ],
+  "protest": {
+    "signText": "BUY ME",
+    "spacing": 1.2,
+    "vary": { "size": 0.1, "signX": 3, "signY": 2, "signAngle": 6, "step": 0.25 },
+    "portals": { "everySeconds": [4, 9], "openSeconds": 0.68, "passSeconds": 1.15, "size": [0.95, 1.5] },
+    "animals": {
+      "flamingo": {
+        "on": true, "pace": 40, "beat": 4.6, "bob": 2, "tilt": 2,
+        "sign": { "x": 27, "y": 15, "angle": -11, "front": false, "color": "#FFD60A" },
+        "legs": { "swing": 7, "offset": 3.1, "stance": 1 }
+      },
+      "bear": {
+        "on": true, "pace": 26, "beat": 3.6, "bob": 1.4, "tilt": 3,
+        "sign": { "x": 72, "y": 13, "angle": 9, "front": true, "color": "#6FE3C1" },
+        "legs": { "swing": 3.5, "offset": 3.1, "stance": -1 }
+      },
+      "octopus": {
+        "on": true, "pace": 32, "beat": 1.9, "bob": 8, "tilt": 0,
+        "sign": { "x": 81, "y": 27, "angle": 15, "front": true, "color": "#FF5FB0" }
+      },
+      "rabbit": {
+        "on": true, "pace": 64, "beat": 4.5, "bob": 2.6, "tilt": 0,
+        "sign": { "x": 69, "y": 9, "angle": -7, "front": true, "color": "#FFFFFF" },
+        "legs": { "swing": 3, "offset": 3.1, "stance": 0 }
+      },
+      "phoenix": {
+        "on": true, "pace": 78, "beat": 1.9, "bob": 8, "tilt": 0,
+        "sign": { "x": 58, "y": 80, "angle": 6, "front": false, "color": "#18C4E0" }
+      }
+    }
+  }
+}

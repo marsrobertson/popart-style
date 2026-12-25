@@ -4,6 +4,8 @@
 .wrangler
 node_modules
 worker
+scripts
+config.json
 test
 wrangler.jsonc
 package.json
