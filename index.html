@@ -111,13 +111,13 @@ body {
 .part.big::after { inset: 0; }
 .part.word::after { inset: 6px 0; }
 .part.swap { left: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s ease; }
-.part.swap svg { width: min(18px, 90%); height: 26px; }
+.part.swap svg { width: min(20px, 90%); height: 74%; }
 .hit:hover .tb, .tb:focus-visible, .hit.locked .lock, .hit:hover .swap, .swap:focus-visible { opacity: 1; }
 @media (hover: hover) {
   .part:hover::after { opacity: 1; }
   .hit:hover .swap:not(:hover) { opacity: 0.6; }
 }
-@media (max-width: 480px) { .tbar { top: 5px; right: 6px; gap: 4px; } .tb { width: 25px; height: 25px; padding: 3px; } .part.swap { justify-content: flex-start; padding-left: 1px; } .part.swap svg { width: 8px; height: 14px; } }
+@media (max-width: 480px) { .tbar { top: 5px; right: 6px; gap: 4px; } .tb { width: 25px; height: 25px; padding: 3px; } .part.swap { justify-content: flex-start; padding-left: 1px; } .part.swap svg { width: var(--margin); } }
 .lock.nudge { animation: nudge 0.32s ease; }
 .hit.cand { position: absolute; container-type: size; cursor: zoom-in; }
 .hit.cand:hover, .hit.cand:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--hot), inset 0 0 0 7px var(--paper); }
@@ -1367,7 +1367,8 @@ small { color: var(--muted); font-size: 13px; }
 
   const LOCK_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.7-1.8" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4" y="11" width="16" height="10" fill="currentColor"/></svg>';
   const ICON_UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h6a5.5 5.5 0 0 1 0 11H7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 2v12L2.5 8z" fill="currentColor"/></svg>';
-  const ICON_SWAP = '<svg viewBox="0 0 18 26" aria-hidden="true"><path d="M9 6v14" stroke="currentColor" stroke-width="3"/><path d="M9 0l7 8H2zM9 26l7-8H2z" fill="currentColor"/></svg>';
+  // an arch from the top word to the bottom one, so it reads as "swap these two", not as part of the small line
+  const ICON_SWAP = '<svg viewBox="0 0 20 84" aria-hidden="true"><path d="M14 10C1 24 1 60 14 74" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M19.5 3L8 6.5l9 9zM19.5 81L8 77.5l9-9z" fill="currentColor"/></svg>';
   const ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="8" cy="8" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="16" cy="16" r="1.9" fill="currentColor"/></svg>';
   const ICON_ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M14.6 14.6L21 21" stroke="currentColor" stroke-width="3.2"/></svg>';
   const ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-5L15.5 4.7l3.8 3.8L9 18.8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -1455,6 +1456,7 @@ small { color: var(--muted); font-size: 13px; }
       Object.assign(big.style, { left: `calc(${left}% - 6px)`, top: `calc(${y(box.y)} - 6px)`,
         width: `calc(${box.w * 100 / W}% + 12px)`, height: `calc(${box.h * 100 / H}% + 12px)` });
       Object.assign(swap.style, { top: y(box.y), width: `max(${left}%, 20px)`, height: box.h * 100 / H + '%', color: t.ink });
+      swap.style.setProperty('--margin', `${Math.min(100, left * cell.clientWidth / 20 - 5)}%`); // narrow tiles: stay clear of the letters
       if (box.small) Object.assign(word.style, { left: `calc(${left}% - 6px)`, top: y(box.small.y), width: `calc(${box.small.w * 100 / W}% + 12px)` });
     });
   }
