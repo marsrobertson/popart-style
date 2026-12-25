@@ -324,6 +324,9 @@ small { color: var(--muted); font-size: 13px; }
   font: 700 13px var(--body); color: var(--ink); background: none; border: 0; padding: 2px 0;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
+.more { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+.foot { max-width: 1240px; margin: 36px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
+.foot a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
 .linkbtn:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .btn, .tb, .part { transition: none; } .logo mark, .tick { transform: none; } .lock.nudge { animation: none; } }
@@ -407,6 +410,7 @@ small { color: var(--muted); font-size: 13px; }
         <input type="radio" name="preset" id="p-neon" value="neon"><label for="p-neon">Neon</label>
       </div>
       <small id="preset-note">The house set: 17 picked inks, paired at random wherever they stay readable.</small>
+      <a class="more" href="about.html" target="_blank" rel="noopener">How the colours work</a>
     </div>
 
     <div class="two">
@@ -446,6 +450,7 @@ small { color: var(--muted); font-size: 13px; }
     </div>
   </aside>
 </main>
+<footer class="foot">Created by Marsita the Ultra &nbsp;·&nbsp; <a href="about.html" target="_blank" rel="noopener">About</a></footer>
 
 <div class="modal" id="zoom" hidden>
   <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="zoom-title">

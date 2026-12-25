@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How the colours work · Pop Art Mixer</title>
+<meta name="description" content="How Pop Art Mixer picks its colours: four chosen palettes, a contrast test, a colour wheel test, and what people save.">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2300A651' d='M0 0h16v16h-16z'/%3E%3Cpath fill='%23FFD60A' d='M16 0h16v16h-16z'/%3E%3Cpath fill='%23E8112D' d='M0 16h16v16h-16z'/%3E%3Cpath fill='%230047FF' d='M16 16h16v16h-16z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How the colours work · Pop Art Mixer">
+<meta property="og:description" content="Part taste, part maths. Try the rules yourself.">
+<meta property="og:url" content="https://popart.moneyfromthefuture.com/about">
+<meta property="og:image" content="https://popart.moneyfromthefuture.com/preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root {
+  --paper: #FFFFFF; --ink: #121212; --benday: #F4CFE3; --pop: #FFD60A; --hot: #E8007D; --muted: #5A5360;
+  --display: "Anton", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); background: var(--paper) radial-gradient(var(--benday) 1.4px, transparent 1.7px) 0 0 / 14px 14px;
+  font: 17px/1.55 var(--body); padding: 20px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+header, main, footer { max-width: 760px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { font: 400 clamp(28px, 6vw, 44px)/1 var(--display); color: inherit; text-decoration: none; }
+.logo mark {
+  background: var(--pop); color: inherit; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  padding: 0 0.14em; display: inline-block; transform: rotate(-2deg);
+}
+.btn {
+  font: 400 18px/1.1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  padding: 11px 16px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+.btn.go { background: var(--pop); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+h1 { font: 400 clamp(44px, 10vw, 76px)/1.02 var(--display); text-transform: uppercase; margin: 40px 0 16px; text-wrap: balance; }
+h2 { font: 400 30px/1.15 var(--display); text-transform: uppercase; letter-spacing: 0.01em; margin: 0 0 10px; }
+.lead { font-size: 20px; font-weight: 600; margin: 0 0 28px; }
+section { background: var(--paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 22px; margin: 0 0 28px; }
+section p { margin: 0 0 14px; } section > :last-child { margin-bottom: 0; }
+small, .small { font-size: 14px; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 3px solid var(--ink); margin: 0 0 14px; position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { font: 400 17px/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; text-align: center; padding: 13px 4px; cursor: pointer; }
+.seg label:not(:first-of-type) { border-left: 3px solid var(--ink); }
+.seg input:checked + label { background: var(--ink); color: var(--pop); }
+.seg input:focus-visible + label { outline: 3px solid var(--hot); outline-offset: -7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chip { width: 36px; height: 36px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
+span.chip { cursor: default; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+.pair { display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: start; margin-bottom: 14px; }
+.tile { aspect-ratio: 1; border: 3px solid var(--ink); display: flex; flex-direction: column; justify-content: center; padding: 0 18px; font: 400 58px/1 var(--display); text-transform: uppercase; }
+.tile i { font: 800 14px/1.7 var(--body); font-stretch: expanded; letter-spacing: 0.05em; }
+.pair b.lab { display: block; font-size: 14px; margin-bottom: 6px; }
+.pair .chip { width: 30px; height: 30px; }
+.nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 0 14px; }
+.num { border: 2px solid var(--ink); padding: 10px 12px; }
+.num b { display: block; font: 400 30px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.verdict { font-weight: 700; padding: 12px 14px; border: 2px solid var(--ink); background: #C9F5D6; }
+.verdict.no { background: #FFD3D8; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); border: 3px solid var(--ink); margin: 0 0 14px; }
+.slots div { height: 70px; display: grid; place-items: center; font: 400 22px var(--display); color: #B5B0B8; }
+.slots div + div { border-left: 3px solid var(--ink); }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; margin: 0 0 6px; border-bottom: 3px solid var(--ink); }
+.bars div { flex: 1; min-width: 0; position: relative; border: 2px solid var(--ink); border-bottom: 0; transition: height 0.25s ease; }
+.bars span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 700 11px/1.5 var(--body); color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
+.artist { background: var(--pop); } .artist p { font-size: 20px; font-weight: 600; } .artist .name { font: 400 clamp(34px, 8vw, 54px)/1.05 var(--display); text-transform: uppercase; }
+footer { display: flex; justify-content: center; padding-top: 6px; }
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } .tile { width: 200px; } section { padding: 18px 16px; } .bars span { font-size: 9px; } .bars { gap: 2px; } }
+@media (prefers-reduced-motion: reduce) { .bars div { transition: none; } .logo mark { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">POP ART <mark>MIXER</mark></a>
+  <a class="btn" href="./">Open the mixer</a>
+</header>
+<main>
+  <h1>How the colours work</h1>
+  <p class="lead">Part taste, part maths. The palettes are chosen by eye. Then the mixer rolls dice, but the dice are loaded: every pair has to clash and still be readable.</p>
+
+  <section>
+    <h2>The four palettes</h2>
+    <p>No formula makes these. Each one is a fixed list of colours, picked for a mood. Random only ever uses colours from the list you chose.</p>
+    <div class="seg" role="radiogroup" aria-label="Palette">
+      <input type="radio" name="pal" id="p-all" value="all" checked><label for="p-all">All</label>
+      <input type="radio" name="pal" id="p-warhol" value="warhol"><label for="p-warhol">Warhol</label>
+      <input type="radio" name="pal" id="p-riso" value="riso"><label for="p-riso">Riso</label>
+      <input type="radio" name="pal" id="p-neon" value="neon"><label for="p-neon">Neon</label>
+    </div>
+    <div class="chips" id="swatches"></div>
+    <p id="pal-note"></p>
+    <p class="small" id="pal-count"></p>
+  </section>
+
+  <section>
+    <h2>1. Pick a background</h2>
+    <p>The first tile is a free roll. After that, each colour's chance depends on how different it looks from the backgrounds already there. Close to one of them: almost no chance. Far from all of them: a big chance. That is why one artwork rarely gets two similar pinks.</p>
+    <div class="slots" id="slots"></div>
+    <div class="bars" id="bars"></div>
+    <p class="small">Chance of each colour being next, in percent.</p>
+    <div class="row"><button class="btn go" id="next" type="button">Roll the next one</button><button class="btn" id="again" type="button">Start over</button></div>
+    <p><b>The maths:</b> "how different it looks" is a distance in <b>OKLab</b>, a 3D map of colour built to match human eyes: the further apart two points are, the more different they look. The mixer takes the distance to the nearest colour already used and cubes it, so twice as far means eight times as likely.</p>
+  </section>
+
+  <section>
+    <h2>2. Find a colour that fights it</h2>
+    <p>Next come the big words. A colour is allowed if it passes <b>one of two tests</b>. Pick any two colours and see.</p>
+    <div class="pair">
+      <div class="tile" id="tile"><span>Love</span><i>IS PART OF</i><span>Sex</span></div>
+      <div>
+        <b class="lab">Background</b><div class="chips" id="pick-bg"></div>
+        <b class="lab">Big words</b><div class="chips" id="pick-ink"></div>
+      </div>
+    </div>
+    <div class="nums">
+      <div class="num"><small>Brightness contrast</small><b id="n-con"></b></div>
+      <div class="num"><small>Gap on the colour wheel</small><b id="n-hue"></b></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p><b>Test A, brightness.</b> One colour is clearly lighter than the other: a contrast of at least <b>2.2</b>. The scale runs from 1 (equally bright) to 21 (black on white). It is the same formula web designers use to check that text is readable.</p>
+    <p><b>Test B, hue.</b> Hue is where a colour sits on the colour wheel, a circle of 360 degrees. If two colours are at least <b>100 degrees</b> apart, they may be almost equally bright (contrast of 1.12 is enough). Pink on teal is the classic: similar brightness, opposite moods, so the edge seems to buzz.</p>
+    <p>Every colour that passes has the same chance, until you start saving (step 4). Test B is the pop art part: normal design rules would reject many of those pairs.</p>
+  </section>
+
+  <section>
+    <h2>3. Small words stay black or white</h2>
+    <p>Thin letters can't survive a colour fight. They are white if white has a contrast of at least 2.4 against the background, otherwise black.</p>
+  </section>
+
+  <section>
+    <h2>4. It learns what you like</h2>
+    <p>When you download, buy or pick an artwork, its colour pairs become more likely next time. Save a pair once and it is 4 times as likely as an unsaved one; save it 4 times and it is 7 times as likely. The effect slows down on purpose, so Random never gets stuck on one favourite. This is kept in your own browser, and you can switch it off in the mixer.</p>
+    <p class="small">The formula: 1 + 3 × the square root of the number of saves.</p>
+  </section>
+
+  <section>
+    <h2>On paper</h2>
+    <p>A screen shines light at you. Paper only reflects it. So the brightest colours, neons most of all, look a little calmer in print.</p>
+  </section>
+
+  <section class="artist">
+    <h2>Created by</h2>
+    <p class="name">Marsita the Ultra</p>
+    <p>Also known as Mars Robertson, a frontier AI artist who builds in distribution directly as part of the artwork.</p>
+    <p class="small" style="color:inherit">Look at the bottom of any print: POPART.moneyfromthefuture.com</p>
+  </section>
+</main>
+<footer><a class="btn go" href="./">Make one</a></footer>
+<script>
+(() => {
+  const BLACK = '#151515', WHITE = '#FFFFFF';
+  // Copied from index.html so this page shows the mixer's real rules. test/about.test.js fails if the two drift apart.
+  const PRESETS = {
+    // everything
+    all: ['#E8007D', '#FF5FB0', '#FFD60A', '#FF6200', '#E5162E', '#00A39A', '#18C4E0', '#2340FF', '#16206B',
+          '#7B2FE0', '#C8A6FF', '#A6E312', '#6FE3C1', '#FFB18A', '#3A3D41', '#151515', '#FFFFFF'],
+    // hot screen-print colours
+    warhol: ['#E8007D', '#FF5FB0', '#FFD60A', '#FF6200', '#E5162E', '#00A39A', '#18C4E0', '#C8A6FF', '#A6E312', '#151515', '#FFFFFF'],
+    // risograph-style inks on off-white paper
+    riso: ['#FF48B0', '#FFE800', '#FF6C2F', '#F15060', '#00A95C', '#00838A', '#5EC8E5', '#0078BF', '#3D5588', '#765BA7', '#F7F2E8', '#000000'],
+    // night-club tubes on deep backgrounds
+    neon: ['#39FF14', '#FF2BD6', '#00F0FF', '#FFF200', '#FF5E00', '#B026FF', '#FF3864', '#0B0B14', '#1B1350', '#FFFFFF'],
+  };
+  const rgbOf = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const lumCache = new Map();
+  function lum(h) {
+    if (lumCache.has(h)) return lumCache.get(h);
+    const [r, g, b] = rgbOf(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    lumCache.set(h, L);
+    return L;
+  }
+  // OKLab: a colour space where straight-line distance roughly matches how different two colours look
+  const labCache = new Map();
+  function oklab(h) {
+    if (labCache.has(h)) return labCache.get(h);
+    const [r, g, b] = rgbOf(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const v = [0.2104542553 * l + 0.7936178 * m - 0.0040720468 * s,
+               1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+               0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+    labCache.set(h, v);
+    return v;
+  }
+  function labDist(a, b) { const x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }
+  function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function hue(h) {
+    const [r, g, b] = rgbOf(h).map(v => v / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 0.15) return null; // greys and near-black
+    let H = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (H * 60 + 360) % 360;
+  }
+  function hueGap(a, b) {
+    const x = hue(a), y = hue(b);
+    if (x === null || y === null) return 0;
+    const d = Math.abs(x - y) % 360;
+    return Math.min(d, 360 - d);
+  }
+  // Pop pairs can be low in brightness contrast (pink on teal, cyan on orange) as long as the hues fight.
+  function popPair(a, b) {
+    if (a === b) return false;
+    const c = contrast(a, b);
+    return c >= 2.2 || (hueGap(a, b) >= 100 && c >= 1.12);
+  }
+  const smallOn = bg => (contrast(WHITE, bg) >= 2.4 ? WHITE : BLACK);
+  const NOTES = {
+    all: 'The house set. Every colour family, from hot pink to near-black.',
+    warhol: 'The loud half of the house set: hot pink, yellow, orange, turquoise, lilac. Inspired by 1960s screen prints, not copied from any one work.',
+    riso: 'Modelled on the inks of a Risograph, a Japanese office copier that artists love for its slightly soft, imperfect colours. Its white is an off-white, like paper.',
+    neon: 'Glowing sign colours next to near-black and midnight blue, because neon needs darkness to glow.',
+  };
+  const $ = id => document.getElementById(id);
+  let colors = PRESETS.all, bg = '#00A39A', ink = '#E8007D', placed = [];
+  const chip = (c, on, act) => {
+    const e = document.createElement(act ? 'button' : 'span');
+    e.className = 'chip'; e.style.background = c; e.title = c;
+    if (act) { e.type = 'button'; e.setAttribute('aria-label', c); e.setAttribute('aria-pressed', String(on)); e.onclick = () => act(c); }
+    return e;
+  };
+  function drawPalette(key) {
+    $('swatches').replaceChildren(...colors.map(c => chip(c)));
+    $('pal-note').textContent = NOTES[key];
+    const all = colors.filter(c => c !== WHITE).flatMap(b => colors.filter(c => c !== b).map(c => [c, b]));
+    $('pal-count').textContent = `${colors.length} colours. Of ${all.length} possible background and text pairs, ${all.filter(p => popPair(...p)).length} pass the tests below.`;
+  }
+  function drawPair(refocus) {
+    $('pick-bg').replaceChildren(...colors.filter(c => c !== WHITE).map(c => chip(c, c === bg, v => { bg = v; drawPair(['pick-bg', v]); })));
+    $('pick-ink').replaceChildren(...colors.map(c => chip(c, c === ink, v => { ink = v; drawPair(['pick-ink', v]); })));
+    if (refocus) $(refocus[0]).children[colors.indexOf(refocus[1])].focus();
+    const t = $('tile'), con = contrast(bg, ink), grey = hue(bg) === null || hue(ink) === null, gap = hueGap(bg, ink), ok = popPair(ink, bg);
+    t.style.background = bg; t.style.color = ink; t.children[1].style.color = smallOn(bg);
+    // round down, so a near miss never reads as a pass
+    $('n-con').textContent = (Math.floor(con * 100) / 100).toFixed(2);
+    $('n-hue').textContent = grey ? 'none' : Math.floor(gap) + '°';
+    $('verdict').className = 'verdict' + (ok ? '' : ' no');
+    $('verdict').textContent = bg === ink ? 'Rejected: that is the same colour twice.'
+      : con >= 2.2 ? 'Allowed by test A: one is clearly brighter.' + (gap >= 100 ? ' The hues fight too.' : '')
+      : ok ? 'Allowed by test B: similar brightness, but the hues fight.'
+      : grey ? 'Rejected: too close in brightness, and a grey, black or white has no hue to fight with.'
+      : gap >= 100 ? 'Rejected: the hues fight, but the brightness is almost identical, so the letters would melt.'
+      : 'Rejected: too close in brightness and too close on the colour wheel.';
+  }
+  function odds() {
+    const pool = colors.filter(c => c !== WHITE && !placed.includes(c));
+    const w = pool.map(c => placed.length ? Math.pow(Math.min(...placed.map(u => labDist(c, u))), 3) + 1e-4 : 1);
+    const sum = w.reduce((a, b) => a + b, 0);
+    return pool.map((c, i) => [c, w[i] / sum]);
+  }
+  function drawOdds() {
+    $('slots').replaceChildren(...[0, 1, 2, 3].map(i => {
+      const d = document.createElement('div');
+      if (placed[i]) d.style.background = placed[i]; else d.textContent = i + 1;
+      return d;
+    }));
+    const o = odds(), top = Math.max(...o.map(x => x[1]));
+    $('bars').replaceChildren(...o.map(([c, p]) => {
+      const d = document.createElement('div'), s = document.createElement('span');
+      d.style.background = c; d.style.height = Math.max(2, p / top * 86) + '%';
+      s.textContent = p < 0.01 ? '<1' : Math.round(p * 100);
+      d.title = `${c}: ${(p * 100).toFixed(1)}%`;
+      d.appendChild(s);
+      return d;
+    }));
+    $('next').disabled = placed.length >= 4;
+    $('next').style.opacity = placed.length >= 4 ? 0.35 : '';
+  }
+  $('next').onclick = () => {
+    let r = Math.random();
+    const o = odds();
+    placed.push((o.find(([, p]) => (r -= p) <= 0) || o[o.length - 1])[0]);
+    drawOdds();
+  };
+  $('again').onclick = () => { placed = []; drawOdds(); };
+  function setPalette(key) {
+    colors = PRESETS[key]; placed = [];
+    if (!colors.includes(bg) || !colors.includes(ink)) {
+      // open on a test B pair where the palette has one, since that is the surprising rule
+      const pairs = colors.filter(c => c !== WHITE).flatMap(b => colors.filter(c => popPair(c, b)).map(c => [b, c]));
+      [bg, ink] = pairs.find(([b, c]) => contrast(b, c) < 2.2) || pairs[0];
+    }
+    drawPalette(key); drawPair(); drawOdds();
+  }
+  document.querySelectorAll('input[name="pal"]').forEach(r => r.addEventListener('change', () => setPalette(r.value)));
+  setPalette(document.querySelector('input[name="pal"]:checked').value);
+})();
+</script>
+</body>
+</html>
