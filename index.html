@@ -2155,8 +2155,7 @@ small { color: var(--muted); font-size: 13px; }
   const RABBIT = svg(`
     ${sign(54, '#FFFFFF', '58 60')}
     <circle cx="15" cy="67" r="5.5" fill="#fff"/>
-    <g class="step-a"><path d="M24 77c-4 5-2 6 2 6h9M38 77c0 5 1 6 4 6h8" fill="#fff"/></g>
-    <g class="step-b"><path d="M28 77c0 5 0 6 3 6h9M36 77c-2 5-2 6 1 6h8" fill="#fff"/></g>
+    <g class="paw"><path d="M26 76c-2 6-1 7 2.5 7h9" fill="#fff"/></g><g class="paw"><path d="M37 76c-1 6 0 7 2.5 7h8" fill="#fff"/></g>
     <path d="M18 67C18 53 27 48 34 48C43 48 48 56 47 66C46 76 40 79 32 79C23 79 18 75 18 67Z" fill="#fff"/>
     <path d="M30 28C22 14 22 4 27 3C33 3 35 15 36 27Z" fill="#fff"/><path d="M38 27C36 13 39 3 44 4C49 6 46 19 43 28Z" fill="#fff"/>
     <path d="M30 22C27 14 27 9 28 8M41 22C41 14 42 10 43 9" stroke="#FF5FB0" stroke-width="2.6"/>
@@ -2257,9 +2256,11 @@ small { color: var(--muted); font-size: 13px; }
   function pose(m, dt) {
     m.busy += ((Math.hypot(m.vx, m.vy) > 5 ? 1 : 0) - m.busy) * Math.min(1, dt * 8); // standing still calms the legs
     m.clock += dt * (m.flies ? 1 : m.busy * Math.max(0.8, Math.min(2.4, Math.hypot(m.vx, m.vy) / 45))); // quicker feet at speed
-    const w = Math.sin(m.clock * (m.kind === 'rabbit' ? 7 : m.flies ? 1.9 : 5.2));
-    m.lift = m.flies ? w * 4 - 1 : m.kind === 'rabbit' ? -5 * Math.abs(w) : -2 * Math.abs(w);
+    const w = Math.sin(m.clock * (m.kind === 'rabbit' ? 4.5 : m.flies ? 1.9 : 5.2));
+    m.lift = m.flies ? w * 4 - 1 : m.kind === 'rabbit' ? -1.3 * (1 + w) : // the rabbit glides in a soft wave, no hard hops
+       -2 * Math.abs(w);
     m.tilt = m.flies || m.kind === 'rabbit' ? 0 : w * 2 * Math.PI / 180;
+    m.paw = 3 * Math.cos(m.clock * 4.5);
     m.shade = 0.8 + w * 0.2;
     m.step = Math.floor(m.clock / (m.kind === 'phoenix' ? 0.18 : 0.3)) % 2;
   }
@@ -2290,6 +2291,7 @@ small { color: var(--muted); font-size: 13px; }
     m.el.style.zIndex = Math.max(0, Math.round(m.y + 85 * m.k * m.scale));
     m.el.classList.toggle('left', m.side < 0);
     m.el.classList.toggle('b', m.step === 1);
+    m.paws.forEach((g, i) => g.setAttribute('transform', `translate(${(i ? -m.paw : m.paw).toFixed(2)} 0)`));
     if (m.flies) {
       const low = Math.min(0, (m.high - m.y) / (m.k * m.scale) - 84.4); // the shadow stays on the street, even right at its edge
       m.float.setAttribute('transform', `translate(0 ${m.lift.toFixed(2)})`);
@@ -2348,7 +2350,7 @@ small { color: var(--muted); font-size: 13px; }
       c.shadowColor = '#39C6FF'; c.shadowBlur = n ? 0 : 4 * px; c.stroke(); c.shadowBlur = 0;
     });
   }
-  const OPEN = 0.45, PASS = 1.15; // seconds: the hole opens, someone passes through, the hole closes
+  const OPEN = 0.68, PASS = 1.15; // seconds: the hole opens, someone passes through, the hole closes
   const middle = m => [m.x + 56 * m.k * m.scale, m.y + 45 * m.k * m.scale];
   function openHole(m, dir, then) {
     const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(0.95, 1.5)), el = document.createElement('canvas'); // every portal has its own size
@@ -2363,7 +2365,8 @@ small { color: var(--muted); font-size: 13px; }
   }
   function runHole(h, dt) {
     h.t += dt;
-    const m = h.m, p = Math.max(0, Math.min(1, (h.t - OPEN) / PASS)), wide = Math.min(1, h.t / OPEN, Math.max(0, (OPEN * 2 + PASS - h.t) / OPEN));
+    const m = h.m, p = Math.max(0, Math.min(1, (h.t - OPEN) / PASS)), open = Math.min(1, h.t / OPEN, Math.max(0, (OPEN * 2 + PASS - h.t) / OPEN)), wide = open * open * (3 - 2 * open);
+    h.el.style.opacity = wide.toFixed(3); // fades in as it opens, fades out as it closes
     h.el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${wide.toFixed(3)})`;
     drawPortal(h, dt);
     if (m && m.warp) {
@@ -2417,7 +2420,7 @@ small { color: var(--muted); font-size: 13px; }
     el.className = 'marcher ' + kind; el.innerHTML = art; el.style.width = each + 'px';
     box.appendChild(el);
     const shadow = el.querySelector('.shade'), span = Math.max(1, high - 85 * k);
-    const m = { el, kind, size, k, w: each, wide, high, span, outline: outline(kind, el), flies: !!shadow, svg: el.firstElementChild,
+    const m = { el, kind, size, k, w: each, wide, high, span, outline: outline(kind, el), flies: !!shadow, svg: el.firstElementChild, paws: el.querySelectorAll('.paw'), paw: 0,
       float: el.querySelector('.float'), shadow, shadeX: shadow ? +shadow.getAttribute('cx') : 0,
       x: x === undefined ? rand(0, wide - each) : x, y: y === undefined ? rand(0, span) : y, vx: 0, vy: 0, goX: 0, goY: 0,
       side: Math.random() < 0.5 ? -1 : 1, next: 0, clock: rand(0, 9), busy: 1, warp: null, kicked: 0 };
