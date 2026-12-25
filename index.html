@@ -1041,6 +1041,8 @@ small { color: var(--muted); font-size: 13px; }
     setSmallFont(ss);
     let sp = ss * 0.08;
     const sw = spacedWidth(small, sp);
+    // the click area fits the longest option, so it stays put while clicking through them
+    const reach = partBoxes ? Math.min(maxW, Math.max(...opts.map(o => spacedWidth(o.toUpperCase(), sp)))) : 0;
     if (sw > maxW) { ss *= maxW / sw; setSmallFont(ss); sp = ss * 0.08; }
     const smallCap = ss * 0.72;
 
@@ -1065,7 +1067,7 @@ small { color: var(--muted); font-size: 13px; }
         setSmallFont(ss);
         ctx.fillStyle = t.small;
         drawSpaced(it.text, x + padX, base, sp);
-        if (partBoxes) partBoxes[i].small = { y: base - it.h / 2, w: Math.min(sw, maxW) };
+        if (partBoxes) partBoxes[i].small = { y: base - it.h / 2, w: reach };
       }
       cy = base + gap;
     }
