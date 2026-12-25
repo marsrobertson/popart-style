@@ -38,10 +38,12 @@
   --display: "Anton", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
   --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
+  --march: calc(95px + env(safe-area-inset-bottom, 0px));
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { min-height: 100%; }
+html { scroll-padding-bottom: calc(var(--march) + 12px); } /* keyboard focus never hides behind the march */
 body {
   margin: 0;
   background-color: var(--paper);
@@ -53,7 +55,7 @@ body {
   line-height: 1.45;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 40px;
+  padding-block: 20px calc(var(--march) + 32px);
 }
 
 .top {
@@ -79,11 +81,12 @@ body {
 
 .stage { display: flex; justify-content: center; min-width: 0; }
 .stage-inner {
-  width: min(100%, max(240px, calc((100vh - 250px) * 210 / 297)));
+  --art: max(240px, calc((100vh - 292px) * 210 / 297)); /* the artwork's width: as tall as fits above the march */
+  width: min(100%, max(292px, var(--art)));
   display: flex; flex-direction: column; gap: 16px; min-width: 0;
 }
 .frame {
-  width: 100%; aspect-ratio: 210 / 297; max-width: 100%;
+  width: min(100%, var(--art)); margin-inline: auto; aspect-ratio: 210 / 297;
   border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--ink);
 }
 .frame { position: relative; }
@@ -171,11 +174,10 @@ canvas { display: block; width: 100%; height: 100%; }
 
 /* side by side: the artwork leaves room for Buy now, so it shows without scrolling */
 @media (min-width: 881px) {
-  .stage-inner { --art: max(290px, calc((100vh - 305px) * 210 / 297)); width: min(100%, max(460px, var(--art))); }
-  .frame { width: min(100%, var(--art)); margin-inline: auto; }
+  .stage-inner { --art: max(290px, calc((100vh - 362px) * 210 / 297)); width: min(100%, max(460px, var(--art))); }
 }
 .sell { display: grid; gap: 14px; }
-#buy-main { font-size: clamp(38px, 5vw, 48px); padding-block: 18px; box-shadow: 6px 6px 0 var(--ink); }
+#buy-main { justify-self: center; width: calc(min(100%, var(--art)) * 0.33); min-width: max-content; padding: 14px 6px; font-size: clamp(20px, calc(var(--art) * 0.07), 34px); white-space: nowrap; }
 .pitch { margin: 6px 0 0; font: 400 24px/1.25 var(--display); letter-spacing: 0.01em; text-transform: uppercase; text-align: center; text-wrap: balance; }
 .why { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 3px solid var(--ink); background: var(--paper); }
 .why li { padding: 12px; font-size: 14px; line-height: 1.4; }
@@ -338,6 +340,27 @@ small { color: var(--muted); font-size: 13px; }
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .more { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+/* the protest: flamingos and rabbits marching along the bottom of the screen; click one to buy */
+.march {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: var(--march); overflow: hidden;
+  background: var(--paper); border-top: 3px solid var(--ink);
+}
+.march-line { display: flex; padding-top: 7px; width: max-content; animation: march linear infinite; }
+.march:hover .march-line { animation-play-state: paused; }
+.marcher { flex: none; width: 112px; height: 85px; cursor: pointer; }
+.marcher svg { display: block; width: 100%; height: 100%; animation: bob 0.6s ease-in-out infinite alternate; }
+.marcher:nth-child(3n) svg { animation-delay: -0.2s; }
+.marcher:nth-child(3n + 1) svg { animation-delay: -0.45s; }
+.marcher.rabbit svg { animation: hop 0.45s ease-out infinite alternate; }
+.marcher text { font: 400 16px var(--display); letter-spacing: 0.04em; text-anchor: middle; }
+.step-a, .step-b { animation: step 0.6s steps(1) infinite; }
+.step-b { animation-delay: -0.3s; }
+@keyframes march { from { transform: translateX(-50%); } to { transform: none; } }
+@keyframes bob { from { transform: rotate(-2deg); } to { transform: translateY(-2px) rotate(2deg); } }
+@keyframes hop { from { transform: translateY(1px); } to { transform: translateY(-5px); } }
+@keyframes step { 0% { opacity: 1; } 50% { opacity: 0; } }
+@media (max-width: 480px) { :root { --march: calc(75px + env(safe-area-inset-bottom, 0px)); } .marcher { width: 86px; height: 65px; } }
+@media (prefers-reduced-motion: reduce) { .march-line, .marcher svg, .marcher.rabbit svg { animation: none; } .step-a, .step-b { animation: none; } .step-b { opacity: 0; } }
 .foot { max-width: 1240px; margin: 36px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
 .foot a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
 .linkbtn:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
@@ -380,9 +403,8 @@ small { color: var(--muted); font-size: 13px; }
           <li><b>Portal</b> The address is part of the artwork. Whoever sees it can step in and mix their own.</li>
         </ul>
       </div>
-      <p class="hint"><kbd>Space</kbd> random &nbsp;·&nbsp; click any part of a tile to change it: background, big words, small words, left edge swaps the order &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> compare &nbsp;·&nbsp; <kbd>Z</kbd> back &nbsp;·&nbsp; <kbd>D</kbd> download</p>
       <div class="picks" id="picks" hidden>
-        <h2>Your picks</h2>
+        <h2>Your downloads</h2>
         <div class="strip" id="strip"></div>
       </div>
     </div>
@@ -472,6 +494,7 @@ small { color: var(--muted); font-size: 13px; }
   </aside>
 </main>
 <footer class="foot">Created by Marsita the Ultra &nbsp;·&nbsp; <a href="about.html" target="_blank" rel="noopener">About</a></footer>
+<div class="march" id="march" aria-hidden="true"></div>
 
 <div class="modal" id="zoom" hidden>
   <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="zoom-title">
@@ -834,7 +857,6 @@ small { color: var(--muted); font-size: 13px; }
   }
   function syncWall() {
     const k = state.wall;
-    syncBuyLabel();
     els.wall.value = String(k);
     els.wallOut.textContent = k === 1 ? '1 artwork' : `${k}×${k} = ${k * k} artworks`;
   }
@@ -1276,7 +1298,7 @@ small { color: var(--muted); font-size: 13px; }
       const im = document.createElement('img');
       im.src = p.url; im.alt = '';
       b.appendChild(im);
-      b.addEventListener('click', () => openModal(p, 'Your pick'));
+      b.addEventListener('click', () => openModal(p, 'Your download'));
       return b;
     }));
   }
@@ -2055,7 +2077,6 @@ small { color: var(--muted); font-size: 13px; }
     loadOrders();
   }
   probeShop();
-  function syncBuyLabel() { els.buyMain.textContent = state.wall > 1 ? 'Buy wall' : 'Buy now'; }
 
   // ---------- taste UI + shared store ----------
   function renderTaste() {
@@ -2122,6 +2143,45 @@ small { color: var(--muted); font-size: 13px; }
     else if (/^[1-5]$/.test(e.key) && e.target !== els.wall) { e.preventDefault(); setWall(+e.key); }
   });
   document.addEventListener('keyup', e => { if (e.code === 'Space' && !typing(e.target)) e.preventDefault(); });
+
+  // ---------- the protest ----------
+  const sign = (x, fill, hand) => `<path d="M${x + 27} 26L${hand}" stroke-width="3"/><rect x="${x}" y="4" width="54" height="23" fill="${fill}"/><text x="${x + 27}" y="21.5" fill="#121212" stroke="none">BUY ME</text>`;
+  const svg = body => `<svg viewBox="0 0 112 85" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const FLAMINGO = svg(`
+    <g class="step-a"><path d="M40 60L48 71L44 82h7M46 60L38 71L32 81h7"/></g>
+    <g class="step-b"><path d="M42 60L43 71L41 82h7M46 60L50 68L42 73h6"/></g>
+    ${sign(6, '#FFD60A', '38 50')}
+    <path d="M58 51C74 48 58 34 66 25" stroke-width="10"/><path d="M57 51C74 48 58 34 66 25" stroke="#FF5FB0" stroke-width="5.8"/>
+    <path d="M22 46C30 36 52 36 60 48C62 58 50 64 40 62C32 61 26 55 16 54C20 52 20 49 22 46Z" fill="#FF5FB0"/>
+    <path d="M30 49C36 44 46 46 49 52C43 57 35 56 30 49Z" fill="#E8007D"/>
+    <path d="M75 17C84 17 86 24 82 31C80 28 77 26 73 26Z" fill="#fff"/><path d="M83.5 23C85 26 84 29 82 31C81 29 80 28 79 27Z" fill="#121212"/>
+    <circle cx="69" cy="21" r="7.6" fill="#FF5FB0"/><circle cx="71" cy="19.5" r="1.3" fill="#121212" stroke="none"/>`);
+  const RABBIT = svg(`
+    ${sign(54, '#FFFFFF', '58 60')}
+    <circle cx="15" cy="67" r="5.5" fill="#fff"/>
+    <g class="step-a"><path d="M24 77c-4 5-2 6 2 6h9M38 77c0 5 1 6 4 6h8" fill="#fff"/></g>
+    <g class="step-b"><path d="M28 77c0 5 0 6 3 6h9M36 77c-2 5-2 6 1 6h8" fill="#fff"/></g>
+    <path d="M18 67C18 53 27 48 34 48C43 48 48 56 47 66C46 76 40 79 32 79C23 79 18 75 18 67Z" fill="#fff"/>
+    <path d="M30 28C22 14 22 4 27 3C33 3 35 15 36 27Z" fill="#fff"/><path d="M38 27C36 13 39 3 44 4C49 6 46 19 43 28Z" fill="#fff"/>
+    <path d="M30 22C27 14 27 9 28 8M41 22C41 14 42 10 43 9" stroke="#FF5FB0" stroke-width="2.6"/>
+    <path d="M24 38C24 29 31 25 38 25C46 25 51 31 51 38C51 46 45 50 38 50C30 50 24 46 24 38Z" fill="#fff"/>
+    <circle cx="42" cy="36" r="1.7" fill="#121212" stroke="none"/><path d="M49.5 38.5l3 1.5-3 2z" fill="#FF5FB0" stroke-width="1.4"/><path d="M44 44c2 1 3 0 4-1" stroke-width="1.6"/>
+    <path d="M40 60C46 64 52 63 58 59" stroke-width="7.5"/><path d="M40 60C46 64 52 63 58 59" stroke="#fff" stroke-width="3.4"/>`);
+  // two identical halves, each at least a screen wide, so the loop has no seam
+  function fillMarch() {
+    const each = innerWidth <= 480 ? 86 : 112;
+    const pairs = Math.ceil(innerWidth / each / 2) + 1;
+    if (fillMarch.pairs >= pairs && fillMarch.each === each) return;
+    fillMarch.pairs = pairs; fillMarch.each = each;
+    const line = document.createElement('div');
+    line.className = 'march-line';
+    line.style.animationDuration = pairs * 2 * each / 32 + 's'; // 32 pixels a second
+    line.innerHTML = (`<div class="marcher">${FLAMINGO}</div><div class="marcher rabbit">${RABBIT}</div>`).repeat(pairs * 2);
+    $('march').replaceChildren(line);
+  }
+  $('march').addEventListener('click', e => { if (e.target.closest('.marcher')) els.buyMain.click(); });
+  window.addEventListener('resize', fillMarch);
+  fillMarch();
 
   // ---------- start ----------
   loadLocal();

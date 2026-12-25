@@ -30,7 +30,7 @@ One self-contained page (`index.html`): open it in a browser, or serve the repo 
 
 Files are named `popart-marsita-<timestamp>.png`, using an ISO 8601 basic-format UTC timestamp such as `20261106T143005Z`. That form has no colons, because Windows rejects them in filenames.
 
-Saved images also appear in "Your picks" under the grid for the current tab only.
+Saved images also appear in "Your downloads" under the grid for the current tab only.
 
 ## Shop
 
