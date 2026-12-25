@@ -106,9 +106,10 @@ body {
 .part:focus-visible { outline: 3px solid var(--hot); outline-offset: -3px; }
 .part.ground { inset: 0; width: 100%; height: 100%; }
 .part.word { height: 36px; min-width: 56px; transform: translateY(-50%); }
-.part.ground::after, .part.big::after, .part.word::after { content: ""; position: absolute; border: 2px dashed currentColor; opacity: 0; }
+.part::after { content: ""; position: absolute; border: 2px dashed currentColor; opacity: 0; }
 .part.ground::after { inset: 6px; }
 .part.big::after { inset: 0; }
+.part.swap::after { inset: -6px 1px; }
 .part.word::after { inset: 6px 0; }
 .part.swap { left: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s ease; }
 .part.swap svg { width: min(20px, 90%); height: 74%; }
@@ -1462,7 +1463,8 @@ small { color: var(--muted); font-size: 13px; }
       const left = (box.x - (i % n) * W) * 100 / W, y = v => (v - Math.floor(i / n) * H) * 100 / H + '%';
       Object.assign(big.style, { left: `calc(${left}% - 6px)`, top: `calc(${y(box.y)} - 6px)`,
         width: `calc(${box.w * 100 / W}% + 12px)`, height: `calc(${box.h * 100 / H}% + 12px)` });
-      Object.assign(swap.style, { top: y(box.y), width: `max(${left}%, 20px)`, height: box.h * 100 / H + '%', color: t.ink });
+      Object.assign(swap.style, { top: y(box.y), width: `max(${left}%, 20px)`, height: box.h * 100 / H + '%', color: t.small });
+      swap.firstElementChild.style.color = t.ink;
       swap.style.setProperty('--margin', `${Math.min(100, left * cell.clientWidth / 20 - 5)}%`); // narrow tiles: stay clear of the letters
       if (box.small) Object.assign(word.style, { left: `calc(${left}% - 6px)`, top: y(box.small.y), width: `calc(${box.small.w * 100 / W}% + 12px)` });
     });
