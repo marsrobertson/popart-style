@@ -354,10 +354,8 @@ small { color: var(--muted); font-size: 13px; }
 .marcher .step-b, .marcher.b .step-a { visibility: hidden; }
 .marcher.b .step-b { visibility: visible; }
 .marcher.warp { pointer-events: none; }
-/* a black hole: opens, swallows or releases someone, closes */
-.portal { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; pointer-events: none; }
-.portal svg { display: block; width: 100%; height: 100%; animation: whirl 1.1s linear infinite; }
-@keyframes whirl { to { transform: rotate(-360deg); } }
+/* a portal: opens, swallows or releases someone, closes */
+.portal { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (max-width: 480px) { :root { --march: calc(clamp(92px, 17vh, 130px) + env(safe-area-inset-bottom, 0px)); } .marcher { width: 86px; } }
 .foot { max-width: 1240px; margin: 36px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
 .foot a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
@@ -2299,14 +2297,65 @@ small { color: var(--muted); font-size: 13px; }
       m.shadow.style.visibility = w ? 'hidden' : '';
     } else m.svg.style.transform = `translateY(${(m.lift * m.k).toFixed(2)}px) rotate(${m.tilt.toFixed(4)}rad)`;
   }
-  // ---------- black holes ----------
-  const HOLE = '<svg viewBox="-42 -42 84 84" fill="none" stroke-linecap="round"><circle r="37" fill="#121212"/><circle r="37" stroke="#7B2FE0" stroke-width="4"/><path d="M0-30A30 30 0 0 1 26 15M0 30A30 30 0 0 1-26-15" stroke="#FF5FB0" stroke-width="3.4"/><path d="M20-8A21 21 0 0 1-3 21M-20 8A21 21 0 0 1 3-21" stroke="#18C4E0" stroke-width="3"/><path d="M-11-4A12 12 0 0 1 9-8M11 4A12 12 0 0 1-9 8" stroke="#FFFFFF" stroke-width="2.2"/></svg>';
-  const OPEN = 0.35, PASS = 0.85; // seconds: the hole opens, someone passes through, the hole closes
+  // ---------- portals ----------
+  // Green code raining around a bright green whirl, inside an electric blue ring. Drawn in units: the ring has radius 42.
+  const CODE = '0123456789012345678TEZXB';
+  const glyph = () => CODE[Math.floor(Math.random() * CODE.length)];
+  function newPortalArt() {
+    return {
+      rain: Array.from({ length: 10 }, (_, i) => ({ x: -38 + i * 8.4, y: rand(-40, 40), speed: rand(35, 75), text: Array.from({ length: 6 }, glyph) })),
+      whirl: Array.from({ length: 34 }, () => { const at = Math.sqrt(Math.random()); return { at: 5 + at * 27, from: rand(0, 7), len: rand(0.7, 2.2), wide: rand(0.6, 1.9), color: ['#B6FF3C', '#5CF03A', '#E9FFB0', '#18B83A', '#3FF0C0'][Math.floor(Math.random() * 5)] }; }),
+      ring: Array.from({ length: 3 }, () => [rand(0, 7), rand(0, 7), rand(0, 7)])
+    };
+  }
+  function drawPortal(h, dt) {
+    const c = h.pen, { rain, whirl, ring } = h.art, px = h.el.width / 100;
+    c.setTransform(px, 0, 0, px, h.el.width / 2, h.el.width / 2);
+    c.clearRect(-50, -50, 100, 100);
+    c.save();
+    c.beginPath(); c.arc(0, 0, 42, 0, 7); c.clip();
+    const deep = c.createRadialGradient(0, 0, 0, 0, 0, 42);
+    [[0, '#FFFFFF'], [0.1, '#EDFFB8'], [0.26, '#8DF53A'], [0.5, '#17912B'], [0.72, '#07401C'], [1, '#032413']].forEach(q => deep.addColorStop(...q));
+    c.fillStyle = deep; c.fillRect(-42, -42, 84, 84);
+    c.lineCap = 'round';
+    for (const w of whirl) {
+      const a = w.from - h.t * 60 / (w.at + 9); // faster near the middle, like water down a drain
+      c.globalAlpha = 0.75; c.strokeStyle = w.color; c.lineWidth = w.wide;
+      c.beginPath(); c.ellipse(0, 0, w.at, w.at * 0.92, 0.4, a, a + w.len); c.stroke();
+    }
+    c.font = '700 9px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const d of rain) {
+      d.y += d.speed * dt;
+      if (d.y > 95) { d.y = rand(-50, -40); d.text = d.text.map(glyph); }
+      if (Math.random() < dt * 6) d.text[Math.floor(rand(0, 6))] = glyph();
+      d.text.forEach((ch, i) => {
+        const y = d.y - i * 8.6, far = Math.hypot(d.x, y);
+        c.globalAlpha = Math.max(0, Math.min(1, (far - 14) / 12)) * (1 - i * 0.07); // the middle stays pure light
+        c.fillStyle = i === 0 ? '#F4FFE0' : i < 3 ? '#B4FF5C' : '#5CF25A';
+        c.fillText(ch, d.x, y);
+      });
+    }
+    c.restore();
+    // the electric edge flickers a little
+    ring.forEach(([p, q, o], n) => {
+      c.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const a = i / 72 * Math.PI * 2, far = 42 + (Math.sin(a * 5 + p + h.t * 9) + Math.sin(a * 11 + q - h.t * 13) + Math.sin(a * 17 + o + h.t * 21)) * (n ? 0.9 : 0.35);
+        c.lineTo(Math.cos(a) * far, Math.sin(a) * far);
+      }
+      c.closePath();
+      c.lineWidth = [4.2, 1.6, 0.9][n]; c.strokeStyle = ['#2FB4F5', '#8DE9FF', '#FFFFFF'][n];
+      c.shadowColor = '#39C6FF'; c.shadowBlur = n ? 0 : 4 * px; c.stroke(); c.shadowBlur = 0;
+    });
+  }
+  const OPEN = 0.45, PASS = 1.15; // seconds: the hole opens, someone passes through, the hole closes
   const middle = m => [m.x + 56 * m.k * m.scale, m.y + 45 * m.k * m.scale];
   function openHole(m, dir, then) {
-    const [mx, my] = middle(m), rim = 42 * m.k, el = document.createElement('div');
-    el.className = 'portal'; el.innerHTML = HOLE;
-    const hole = { el, m, dir, then, t: 0, k: m.k, x: Math.max(rim, Math.min(m.wide - rim, mx)), y: Math.max(rim, Math.min(m.high - rim, my)) };
+    const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(0.95, 1.5)), el = document.createElement('canvas'); // every portal has its own size
+    const size = rim * 100 / 46; // the canvas leaves room for the glow
+    el.className = 'portal'; el.width = el.height = Math.round(size * Math.min(2, devicePixelRatio || 1));
+    el.style.cssText = `width: ${size}px; height: ${size}px; margin: ${-size / 2}px 0 0 ${-size / 2}px`;
+    const hole = { el, pen: el.getContext('2d'), art: newPortalArt(), m, dir, then, t: 0, x: Math.max(rim, Math.min(m.wide - rim, mx)), y: Math.max(rim, Math.min(m.high - rim, my)) };
     $('march').appendChild(el);
     portals.push(hole);
     m.warp = { fromX: mx, fromY: my, x: mx, y: my, size: dir === 'in' ? 1 : 0, spin: 0 };
@@ -2315,7 +2364,8 @@ small { color: var(--muted); font-size: 13px; }
   function runHole(h, dt) {
     h.t += dt;
     const m = h.m, p = Math.max(0, Math.min(1, (h.t - OPEN) / PASS)), wide = Math.min(1, h.t / OPEN, Math.max(0, (OPEN * 2 + PASS - h.t) / OPEN));
-    h.el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${(wide * h.k).toFixed(3)})`;
+    h.el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${wide.toFixed(3)})`;
+    drawPortal(h, dt);
     if (m && m.warp) {
       const q = h.dir === 'in' ? p * p : (1 - p) * (1 - p), w = m.warp; // 0 = free, 1 = inside the hole
       w.size = 1 - q; w.spin = q * 5 * m.side; w.x = w.fromX + (h.x - w.fromX) * Math.min(1, q * 1.6); w.y = w.fromY + (h.y - w.fromY) * Math.min(1, q * 1.6);
@@ -2337,9 +2387,9 @@ small { color: var(--muted); font-size: 13px; }
       return arrive(rare[Math.floor(Math.random() * rare.length)]);
     }
     const m = free[Math.floor(Math.random() * free.length)];
-    if (m) openHole(m, 'in', act === 'jump' ? () => arrive(CROWD.find(c => c[0] === m.kind)) : null);
+    if (m) openHole(m, 'in', act === 'jump' ? () => arrive(CROWD.find(c => c[0] === m.kind), m.size) : null);
   }
-  function arrive(who) { const m = join(who); if (m) openHole(m, 'out'); place(m); }
+  function arrive(who, size) { const m = join(who, undefined, undefined, size); if (m) openHole(m, 'out'); place(m); }
 
   function walk(now) {
     advance(Math.min(0.05, (now - last) / 1000));
@@ -2361,13 +2411,13 @@ small { color: var(--muted); font-size: 13px; }
       place(m);
     }
   }
-  function join([kind, art], x, y) {
-    const box = $('march'), wide = fillMarch.wide, high = fillMarch.high, each = innerWidth <= 480 ? 86 : 112, k = each / 112;
+  function join([kind, art], x, y, size = rand(0.9, 1.1)) { // nobody is quite the same size: up to about 20% apart
+    const box = $('march'), wide = fillMarch.wide, high = fillMarch.high, each = (innerWidth <= 480 ? 86 : 112) * size, k = each / 112;
     const el = document.createElement('div');
-    el.className = 'marcher ' + kind; el.innerHTML = art;
+    el.className = 'marcher ' + kind; el.innerHTML = art; el.style.width = each + 'px';
     box.appendChild(el);
     const shadow = el.querySelector('.shade'), span = Math.max(1, high - 85 * k);
-    const m = { el, kind, k, w: each, wide, high, span, outline: outline(kind, el), flies: !!shadow, svg: el.firstElementChild,
+    const m = { el, kind, size, k, w: each, wide, high, span, outline: outline(kind, el), flies: !!shadow, svg: el.firstElementChild,
       float: el.querySelector('.float'), shadow, shadeX: shadow ? +shadow.getAttribute('cx') : 0,
       x: x === undefined ? rand(0, wide - each) : x, y: y === undefined ? rand(0, span) : y, vx: 0, vy: 0, goX: 0, goY: 0,
       side: Math.random() < 0.5 ? -1 : 1, next: 0, clock: rand(0, 9), busy: 1, warp: null, kicked: 0 };
