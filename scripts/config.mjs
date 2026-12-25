@@ -29,16 +29,17 @@ for (const s of (poster && poster.sizes) || []) {
 const KINDS = ['flamingo', 'bear', 'octopus', 'rabbit', 'phoenix'], P = c.protest, range = r => Array.isArray(r) && num(r[0]) && num(r[1]) && r[0] > 0 && r[0] <= r[1];
 need(/^[^<>&]{1,12}$/.test(P.signText), 'protest.signText: 1 to 12 characters, no < > &');
 need(num(P.spacing) && P.spacing >= 0.5, 'protest.spacing: 0.5 or more');
-for (const k of ['size', 'signX', 'signY', 'signAngle', 'step']) need(num(P.vary[k]) && P.vary[k] >= 0, `protest.vary.${k}: a number, 0 or more`);
+for (const k of ['size', 'signX', 'signY', 'signAngle', 'stick', 'step']) need(num(P.vary[k]) && P.vary[k] >= 0, `protest.vary.${k}: a number, 0 or more`);
 need(P.vary.size <= 0.2, 'protest.vary.size: at most 0.2, or the biggest no longer fit the row');
 need(range(P.portals.everySeconds) && range(P.portals.size) && P.portals.openSeconds > 0 && P.portals.passSeconds > 0, 'protest.portals: times and sizes must be above 0, ranges as [low, high]');
 need(P.portals.everySeconds[0] > P.portals.openSeconds * 2 + P.portals.passSeconds, 'protest.portals.everySeconds: must be longer than one portal lasts');
+need(P.glove && num(P.glove.size) && P.glove.size >= 24 && P.glove.size <= 120, 'protest.glove.size: 24 to 120 pixels');
 need(Object.values(P.animals).some(a => a.on), 'protest.animals: switch at least one on');
 for (const [k, a] of Object.entries(P.animals)) {
   need(KINDS.includes(k), `protest.animals "${k}": the page has no drawing for it (it knows ${KINDS.join(', ')})`);
   for (const f of ['pace', 'beat', 'bob', 'tilt']) need(num(a[f]) && a[f] >= 0, `protest.animals.${k}.${f}: a number, 0 or more`);
   need(a.tilt <= 3, `protest.animals.${k}.tilt: at most 3 degrees`);
-  need(num(a.sign.x) && num(a.sign.y) && num(a.sign.angle) && /^#[0-9A-F]{6}$/i.test(a.sign.color), `protest.animals.${k}.sign: needs x, y, angle and a #RRGGBB color`);
+  need(num(a.sign.x) && num(a.sign.y) && num(a.sign.angle) && num(a.sign.stick) && Math.abs(a.sign.stick) <= 1 && /^#[0-9A-F]{6}$/i.test(a.sign.color), `protest.animals.${k}.sign: needs x, y, angle, stick (-1 to 1) and a #RRGGBB color`);
   if (a.legs) for (const f of ['swing', 'offset', 'stance']) need(num(a.legs[f]), `protest.animals.${k}.legs.${f}: a number`);
 }
 if (bad.length) { console.error('config.json has problems:\n- ' + bad.join('\n- ')); process.exit(1); }

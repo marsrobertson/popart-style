@@ -216,7 +216,11 @@ kbd {
 .good:focus-visible { outline: 3px solid var(--hot); outline-offset: -3px; }
 .good svg { width: 100%; height: 74px; }
 .good small { font: 700 12px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.good.soon { color: var(--muted); background: #EFEDEA; }
 .good.soon small { color: var(--muted); }
+.good.soon svg { filter: grayscale(1); opacity: 0.5; }
+.good.soon:hover, .good.soon:focus-visible { background: var(--paper); }
+.good.soon:hover svg, .good.soon:focus-visible svg { filter: none; opacity: 1; }
 #soon-look svg { display: block; width: 100%; height: min(46vh, 340px); }
 .group { display: flex; flex-direction: column; gap: 12px; }
 .rule { border: 0; border-top: 2px dashed var(--ink); margin: 0; }
@@ -365,6 +369,12 @@ small { color: var(--muted); font-size: 13px; }
 .marcher .step-b, .marcher.b .step-a { visibility: hidden; }
 .marcher.b .step-b { visibility: visible; }
 .marcher.warp { pointer-events: none; }
+/* the mouse is a boxing glove down here */
+.march.boxing, .march.boxing .marcher { cursor: none; }
+.glove { position: absolute; left: 0; top: 0; z-index: 9999; pointer-events: none; will-change: transform; }
+.glove svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.glove.punch svg { animation: punch 0.2s ease-out; }
+@keyframes punch { 35% { transform: translateX(14%) scale(1.22, 0.9); } }
 /* a portal: opens, swallows or releases someone, closes */
 .portal { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (max-width: 480px) { :root { --march: calc(clamp(92px, 17vh, 130px) + env(safe-area-inset-bottom, 0px)); } .marcher { width: 86px; } }
@@ -633,7 +643,7 @@ small { color: var(--muted); font-size: 13px; }
 
 <!-- a copy of config.json: edit that file, then run `npm run config` -->
 <script type="application/json" id="config">
-{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"step":0.25},"portals":{"everySeconds":[4,9],"openSeconds":0.68,"passSeconds":1.15,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"front":false,"color":"#18C4E0"}}}}}
+{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY ME","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[4,9],"openSeconds":0.68,"passSeconds":1.15,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":27,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":72,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":81,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":69,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
 </script>
 <script>
 (() => {
@@ -2503,9 +2513,11 @@ small { color: var(--muted); font-size: 13px; }
     // this one's own sign: its place, its angle, held in the hand and drawn behind the body or over it
     const sx = is.sign.x + give(VARY.signX), sy = is.sign.y + give(VARY.signY), angle = is.sign.angle + give(VARY.signAngle), wide2 = PROTEST.signText.length * 4.5, [hx, hy] = HAND[kind];
     const NS = '<g class="sign" transform="rotate(' + angle.toFixed(2) + ' ' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ')">';
-    el.querySelector('.behind').innerHTML = `<path class="sign" d="M${sx.toFixed(2)} ${sy.toFixed(2)}L${hx} ${hy}" stroke-width="3"/>`;
     el.querySelector(is.sign.front ? '.before' : '.behind').innerHTML += `${NS}<rect x="${(sx - wide2).toFixed(2)}" y="${(sy - 11.5).toFixed(2)}" width="${wide2 * 2}" height="23" fill="${is.sign.color}"/><text x="${sx.toFixed(2)}" y="${(sy + 6).toFixed(2)}" fill="#121212" stroke="none">${PROTEST.signText}</text></g>`;
     const ca = Math.cos(angle * Math.PI / 180), sa = Math.sin(angle * Math.PI / 180);
+    // the stick is nailed on at its own spot along the board (-1 = left end, 1 = right end)
+    const nail = Math.max(-0.85, Math.min(0.85, is.sign.stick + give(VARY.stick))) * wide2, nx = sx + nail * ca, ny = sy + nail * sa;
+    el.querySelector('.behind').insertAdjacentHTML('afterbegin', `<path class="sign stick" d="M${nx.toFixed(2)} ${ny.toFixed(2)}L${hx} ${hy}" stroke-width="3"/>`);
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: sx + i * wide2 * ca - j * 11.5 * sa, y: sy + i * wide2 * sa + j * 11.5 * ca, half: 1.1, step: -1, leg: -1 }));
     const shadow = el.querySelector('.shade'), span = Math.max(1, high - 85 * k);
     const m = { el, kind, is, size, k, w: each, wide, high, span, outline: [...outline(kind, el), ...corners], flies: !!shadow, svg: el.firstElementChild, legs: [...el.querySelectorAll('.leg')], lean: [],
@@ -2529,16 +2541,40 @@ small { color: var(--muted); font-size: 13px; }
   // Sweep the mouse through the crowd and it kicks them, harder the faster it moves. Move slowly and they let you
   // come close enough to click.
   let mouse = null;
+  const GLOVE = '<svg viewBox="-50 -50 100 100" stroke="#121212" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-22-19L-41-13C-47-3-46 15-39 27L-18 25Z" fill="#E5162E"/><path d="M-37-11C-41 1-40 14-35 25" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="M-24-8C-24-30 0-41 18-38C38-35 47-17 45 4C43 25 25 34 4 33C-14 33-25 25-26 10Z" fill="#E5162E"/><path d="M39-20C45 5 31 25 4 28C28 33 43 22 43 2C44-7 43-14 39-20Z" fill="#A80F22" stroke="none"/><path d="M-19 1C-25-14-14-26-1-26C12-26 17-14 11-4C6 4-5 6-13 3" fill="#E5162E"/><path d="M12-2C13 9 18 15 27 17" fill="none" stroke-width="4"/><path d="M-9-17C-6-20-2-20 1-19M20-29C25-28 29-25 31-21" fill="none" stroke="#FF8A70" stroke-width="5"/></svg>';
+  const glove = document.createElement('div'), aim = { x: 0, y: 0, angle: 0, up: 1 };
+  glove.className = 'glove'; glove.innerHTML = GLOVE; glove.hidden = true;
+  const gloves = () => PROTEST.glove.on && !still.matches;
+  const gloveSize = () => PROTEST.glove.size * (innerWidth <= 480 ? 0.8 : 1);
+  // It points where the mouse is heading. Small moves add up first, so a shaky hand does not make it spin.
+  function moveGlove(x, y, dx, dy) {
+    aim.x = aim.x * 0.75 + dx; aim.y = aim.y * 0.75 + dy;
+    if (Math.hypot(aim.x, aim.y) > 4) {
+      const turn = Math.atan2(aim.y, aim.x) - aim.angle;
+      aim.angle += Math.atan2(Math.sin(turn), Math.cos(turn)) * 0.45; // the short way round
+      const c = Math.cos(aim.angle);
+      if (Math.abs(c) > 0.2) aim.up = Math.sign(c); // heading left: flip it, so the thumb stays on top
+    }
+    const size = gloveSize();
+    if (glove.parentNode !== $('march')) $('march').append(glove);
+    glove.style.width = glove.style.height = size + 'px';
+    glove.style.transform = `translate(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) rotate(${aim.angle.toFixed(3)}rad) scaleY(${aim.up})`;
+    glove.hidden = false;
+    $('march').classList.add('boxing');
+  }
+  function punch() { glove.classList.remove('punch'); void glove.offsetWidth; glove.classList.add('punch'); }
   $('march').addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || still.matches) return;
     const box = $('march').getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top - 3, was = mouse;
     mouse = { x, y, at: e.timeStamp };
+    if (gloves()) moveGlove(x, y, was ? x - was.x : 0, was ? y - was.y : 0);
     if (!was || e.timeStamp - was.at > 150) return;
     const gap = Math.max(4, e.timeStamp - was.at) / 1000, mx = (x - was.x) / gap, my = (y - was.y) / gap, fast = Math.hypot(mx, my);
     if (fast < 140) return;
+    const fist = gloves() ? gloveSize() * 0.3 : 8; // the glove hits with its whole size
     for (const m of crowd) {
       if (m.warp || e.timeStamp - m.kicked < 160) continue;
-      const b = reach(m), l = m.x + b.l - 8, r = m.x + b.r + 8, t = m.y + b.t - 8, d = m.y + b.b + 8;
+      const b = reach(m), l = m.x + b.l - fist, r = m.x + b.r + fist, t = m.y + b.t - fist, d = m.y + b.b + fist;
       // the whole path since the last event counts, so a quick swipe cannot skip over anyone
       let hit = false;
       for (let i = 0; i <= 8 && !hit; i++) { const px = was.x + (x - was.x) * i / 8, py = was.y + (y - was.y) * i / 8; hit = px > l && px < r && py > t && py < d; }
@@ -2546,12 +2582,13 @@ small { color: var(--muted); font-size: 13px; }
       const power = Math.min(620, 140 + fast * 0.35);
       let dx = mx / fast + ((l + r) / 2 - x) / 120, dy = my / fast + ((t + d) / 2 - y) / 120;
       const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+      if (gloves()) punch();
       m.kicked = e.timeStamp; m.vx = dx * power; m.vy = dy * power;
       const pace = m.is.pace * m.k;
       m.goX = (dx < 0 ? -1 : 1) * pace; m.goY = (dy < 0 ? -1 : 1) * pace * 0.5; m.next = rand(3, 7);
     }
   });
-  $('march').addEventListener('pointerleave', () => { mouse = null; });
+  $('march').addEventListener('pointerleave', () => { mouse = null; glove.hidden = true; $('march').classList.remove('boxing'); });
   if (!still.matches) requestAnimationFrame(t => { last = t; walk(t); });
   $('march').addEventListener('click', e => { if (e.target.closest('.marcher')) els.buyMain.click(); });
   window.addEventListener('resize', fillMarch);
