@@ -644,7 +644,7 @@ small { color: var(--muted); font-size: 13px; }
 
 <!-- a copy of config.json: edit that file, then run `npm run config` -->
 <script type="application/json" id="config">
-{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY NOW","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[6.5,11],"openSeconds":0.68,"passSeconds":4.5,"pullReach":210,"pullStrength":700,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":23,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":76,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":87,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":73,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
+{"words":[{"id":"art","on":true,"top":"Art","small":"is part of | is | consists of","bottom":"Marketing"},{"id":"love","on":true,"top":"Love","small":"is part of | is | consists of","bottom":"Sex"},{"id":"propaganda","on":true,"top":"Propaganda","small":"is part of | is | consists of","bottom":"War"},{"id":"vibe","on":true,"top":"Vibe","small":"is part of | is | consists of","bottom":"Energy"}],"products":[{"id":"poster","name":"Poster","on":true,"sizes":[{"id":"A4","label":"A4 · 21×29.7 cm","w":21,"h":29.7,"prices":{"EUR":18,"GBP":15,"USD":20}},{"id":"A3","label":"A3 · 29.7×42 cm","w":29.7,"h":42,"prices":{"EUR":30,"GBP":25,"USD":32}},{"id":"A2","label":"A2 · 42×59.4 cm","w":42,"h":59.4,"prices":{"EUR":48,"GBP":40,"USD":52}}]},{"id":"tshirt","name":"T-shirt","on":false},{"id":"hoodie","name":"Hoodie","on":false},{"id":"mug","name":"Mug","on":false},{"id":"tote","name":"Tote bag","on":false},{"id":"cap","name":"Cap","on":false}],"protest":{"signText":"BUY NOW","spacing":1.2,"vary":{"size":0.1,"signX":3,"signY":2,"signAngle":6,"stick":0.25,"step":0.25},"glove":{"on":true,"size":64},"portals":{"everySeconds":[6.5,11],"openSeconds":0.68,"passSeconds":4.5,"pullReach":210,"pullStrength":330,"size":[0.95,1.5]},"animals":{"flamingo":{"on":true,"pace":40,"beat":4.6,"bob":2,"tilt":2,"sign":{"x":23,"y":15,"angle":-11,"stick":0.35,"front":false,"color":"#FFD60A"},"legs":{"swing":7,"offset":3.1,"stance":1}},"bear":{"on":true,"pace":26,"beat":3.6,"bob":1.4,"tilt":3,"sign":{"x":76,"y":13,"angle":9,"stick":-0.3,"front":true,"color":"#6FE3C1"},"legs":{"swing":3.5,"offset":3.1,"stance":-1}},"octopus":{"on":true,"pace":32,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":87,"y":27,"angle":15,"stick":-0.6,"front":true,"color":"#FF5FB0"}},"rabbit":{"on":true,"pace":64,"beat":4.5,"bob":2.6,"tilt":0,"sign":{"x":73,"y":9,"angle":-7,"stick":0.1,"front":true,"color":"#FFFFFF"},"legs":{"swing":3,"offset":3.1,"stance":0}},"phoenix":{"on":true,"pace":78,"beat":1.9,"bob":8,"tilt":0,"sign":{"x":58,"y":80,"angle":6,"stick":-0.45,"front":false,"color":"#18C4E0"}}}}}
 </script>
 <script>
 (() => {
@@ -2443,8 +2443,7 @@ small { color: var(--muted); font-size: 13px; }
   }
   const OPEN = HOLES.openSeconds, PASS = HOLES.passSeconds; // seconds: the hole opens, someone passes through, the hole closes
   const middle = m => [m.x + 56 * m.k * m.scale, m.y + 45 * m.k * m.scale];
-  // 'in': opens beside someone and pulls everyone near it; whoever gets to the middle is gone.
-  // 'out': somebody new comes out, and the others are blown back a little to make room.
+  // 'in' opens beside someone, 'out' lets somebody new out first. Both then do the same: whoever comes near is sucked in.
   function openHole(m, dir, then) {
     const [mx, my] = middle(m), rim = Math.min(m.high / 2, 46 * m.k * rand(...HOLES.size)), el = document.createElement('canvas'); // every portal has its own size
     const size = rim * 100 / 46; // the canvas leaves room for the glow
@@ -2453,8 +2452,8 @@ small { color: var(--muted); font-size: 13px; }
     let side = Math.random() < 0.5 ? -1 : 1;
     const away = dir === 'in' ? rim + rand(20, 60) * m.k : 0;
     if (mx + side * away < rim || mx + side * away > m.wide - rim) side = -side;
-    const hole = { el, pen: el.getContext('2d'), art: newPortalArt(), dir, rim, t: 0, wide: 0, shut: OPEN + PASS, taken: 0,
-      due: dir === 'in' ? m : null, then, riders: [], x: Math.max(rim, Math.min(m.wide - rim, mx + side * away)), y: Math.max(rim, Math.min(m.high - rim, my)) };
+    const hole = { el, pen: el.getContext('2d'), art: newPortalArt(), dir, rim, t: 0, wide: 0, shut: OPEN + PASS,
+      main: dir === 'in' ? m : null, then, riders: [], x: Math.max(rim, Math.min(m.wide - rim, mx + side * away)), y: Math.max(rim, Math.min(m.high - rim, my)) };
     $('march').appendChild(el);
     portals.push(hole);
     if (dir === 'out') ride(hole, m, OPEN);
@@ -2464,29 +2463,27 @@ small { color: var(--muted); font-size: 13px; }
   function ride(h, m, start, dir = h.dir) {
     const [x, y] = middle(m);
     m.warp = { fromX: x, fromY: y, x, y, size: dir === 'in' ? 1 : 0, spin: 0 };
+    m.caught = null;
+    if (dir === 'out') m.from = h;
     h.riders.push({ m, start, dir });
     h.shut = Math.max(h.shut, start + RIDE); // stays open until everyone is through
   }
   const RIDE = 0.8;
-  const extras = () => (base < 8 ? 1 : 2);
+  const pullReach = m => Math.min(HOLES.pullReach * m.k, m.wide * 0.27); // on a phone it must not cover the whole street
   function runHole(h, dt) {
     h.t += dt;
     const open = Math.min(1, h.t / OPEN, Math.max(0, (h.shut + OPEN - h.t) / OPEN)), wide = h.wide = open * open * (3 - 2 * open);
     h.el.style.opacity = wide.toFixed(3); // fades in as it opens, fades out as it closes
     h.el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${wide.toFixed(3)})`;
     drawPortal(h, dt);
-    if (h.t > OPEN * 0.6 && h.t < h.shut) {
-      for (const m of crowd) {
-        if (m.warp) continue;
-        const [x, y] = middle(m), due = m === h.due, inside = Math.hypot(x - h.x, y - h.y) < h.rim * 0.7;
-        // Close enough: gone. A punched one always goes in, through any portal. The pull alone takes at most two extra each
-        // time (one on a phone), so the street never empties.
-        const drawn = h.dir === 'in' && h.taken < extras();
-        if (!(due && h.t > h.shut - RIDE) && !(inside && (due || m.hit > 0 || drawn))) continue;
-        if (!due && !(m.hit > 0)) h.taken++;
-        if (due) { h.due = null; h.main = m; }
-        ride(h, m, h.t, 'in');
-      }
+    const over = h.t >= OPEN + PASS; // time is up: it takes the ones it already holds and lets nobody else in
+    for (const m of crowd) {
+      if (m.warp) continue;
+      const [x, y] = middle(m), far = Math.hypot(x - h.x, y - h.y), near = far < pullReach(m);
+      if (m.from === h && !near) m.from = null; // it just came out of here: only once it has got away can it be caught again
+      if (!m.caught && near && !over && h.t > OPEN * 0.6 && m.from !== h && HOLES.pullStrength > 0) { m.caught = h; m.held = 0; }
+      // Caught means caught. Someone who cannot reach the middle (a wall in the way) goes in from where it is.
+      if (m.caught === h && ((m.held += dt) > 1.8 || over || far < h.rim * 0.6)) ride(h, m, h.t, 'in');
     }
     for (const rider of [...h.riders]) {
       const { m } = rider, w = m.warp, p = Math.max(0, Math.min(1, (h.t - rider.start) / RIDE));
@@ -2495,27 +2492,22 @@ small { color: var(--muted); font-size: 13px; }
       if (p < 1) continue;
       h.riders.splice(h.riders.indexOf(rider), 1);
       m.warp = null;
+      if (rider.dir === 'out') { m.vx = m.side * 300 * m.k; m.goX = m.side * m.is.pace * m.k; m.next = rand(3, 6); } // steps out of the way
       if (rider.dir === 'in') { m.el.remove(); crowd = crowd.filter(o => o !== m); if (m === h.main && h.then) h.then(); }
     }
     if (h.t >= h.shut + OPEN) { h.el.remove(); portals = portals.filter(o => o !== h); }
     if (crowd.length < base - 1) nextPortal = Math.min(nextPortal, 1); // too many gone: bring someone back soon
   }
-  // The pull on one animal right now: stronger closer in, with a little sideways swirl. Returns 0..1, how much it is held.
-  function gravity(m, dt) {
-    let held = 0;
-    for (const h of portals) {
-      const [x, y] = middle(m), dx = h.x - x, dy = h.y - y, far = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - far / (HOLES.pullReach * m.k)) * h.wide;
-      const mine = m === h.due || m.hit > 0, pulls = mine || h.dir === 'in';
-      if (!near || (!mine && h.dir === 'in' && h.taken >= extras())) continue; // it has had its fill: only punched ones still go in
-      const force = (pulls ? HOLES.pullStrength * (mine ? 1 : 0.8) : -HOLES.pullStrength * 0.35) * (0.35 + near) * m.k, swirl = pulls ? 0.25 : 0;
-      m.vx += (dx - dy * swirl) / far * force * dt; m.vy += (dy + dx * swirl) / far * force * dt;
-      if (pulls) held = Math.max(held, Math.min(1, near * 2.5));
-    }
-    return held;
+  // Turns a caught animal towards its portal, faster the closer it gets, with a little sideways swirl. It steers the
+  // animal rather than pushing it, so nobody can fly past or circle around forever.
+  function suck(m, dt) {
+    const h = m.caught, [x, y] = middle(m), dx = h.x - x, dy = h.y - y, far = Math.hypot(dx, dy) || 1;
+    const speed = HOLES.pullStrength * m.k * (1.4 - 0.8 * Math.min(1, far / pullReach(m))), swirl = 0.3 * Math.min(1, far / 80), turn = Math.min(1, dt * 6);
+    m.vx += ((dx - dy * swirl) / far * speed - m.vx) * turn; m.vy += ((dy + dx * swirl) / far * speed - m.vy) * turn;
   }
   // Someone leaves, someone arrives, or someone jumps to another spot. The crowd stays within one of its usual size.
   function portalTime() {
-    if (portals.length >= 2) { nextPortal = 0.3; return; } // two at once is plenty
+    if (portals.length >= (crowd.length < base * 0.6 ? 3 : 2)) { nextPortal = 0.3; return; } // two at once is plenty, a third only to refill an empty street
     nextPortal = rand(...HOLES.everySeconds);
     const free = crowd.filter(m => !m.warp), n = crowd.length;
     const roll = Math.random(), act = n > base ? 'leave' : n < base ? 'arrive' : roll < 0.4 ? 'jump' : roll < 0.7 ? 'leave' : 'arrive';
@@ -2527,7 +2519,7 @@ small { color: var(--muted); font-size: 13px; }
         return rare[Math.floor(Math.random() * rare.length)];
       };
       const hole = arrive(rarest());
-      for (let i = 1; i < Math.min(4, base - n); i++) {
+      for (let i = 1; i < Math.min(6, base - n); i++) {
         const m = join(rarest());
         m.x = hole.x - 56 * m.k + rand(-1, 1) * 130 * m.k; walls(m);
         ride(hole, m, OPEN + i * 0.45); place(m);
@@ -2549,11 +2541,12 @@ small { color: var(--muted); font-size: 13px; }
     for (const h of [...portals]) runHole(h, dt);
     for (const m of crowd) {
       if (!m.warp) {
-        if ((m.next -= dt) <= 0) rethink(m);
-        m.hit = Math.max(0, m.hit - dt);
-        const held = gravity(m, dt); // caught in a pull, its own plans count for less
-        const ease = (1 - 0.8 * held) * Math.min(1, dt * (Math.hypot(m.vx, m.vy) > 130 ? 1.7 : 4)); // a kicked one slides a while before it calms down
-        m.vx += (m.goX - m.vx) * ease; m.vy += (m.goY - m.vy) * ease;
+        if (m.caught) suck(m, dt);
+        else {
+          if ((m.next -= dt) <= 0) rethink(m);
+          const ease = Math.min(1, dt * (Math.hypot(m.vx, m.vy) > 130 ? 1.7 : 4)); // a kicked one slides a while before it calms down
+          m.vx += (m.goX - m.vx) * ease; m.vy += (m.goY - m.vy) * ease;
+        }
         m.x += m.vx * dt; m.y += m.vy * dt;
       }
       pose(m, dt);
@@ -2581,7 +2574,7 @@ small { color: var(--muted); font-size: 13px; }
       stride: is.legs ? is.legs.swing * (1 + give(VARY.step)) : 0, stance: is.legs ? is.legs.stance + give(VARY.step * 4) : 0,
       float: el.querySelector('.float'), shadow, shadeX: shadow ? +shadow.getAttribute('cx') : 0, shadeY: shadow ? +shadow.getAttribute('cy') : 0,
       x: x === undefined ? rand(0, wide - each) : x, y: y === undefined ? rand(0, span) : y, vx: 0, vy: 0, goX: 0, goY: 0,
-      side: Math.random() < 0.5 ? -1 : 1, next: 0, clock: rand(0, 9), busy: 1, warp: null, kicked: 0, hit: 0 };
+      side: Math.random() < 0.5 ? -1 : 1, next: 0, clock: rand(0, 9), busy: 1, warp: null, kicked: 0, caught: null, held: 0, from: null };
     crowd.push(m);
     pose(m, 0); walls(m);
     return m;
@@ -2640,7 +2633,7 @@ small { color: var(--muted); font-size: 13px; }
       let dx = mx / fast + ((l + r) / 2 - x) / 120, dy = my / fast + ((t + d) / 2 - y) / 120;
       const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
       if (gloves()) punch();
-      m.hit = 3; // seconds in which falling into a portal counts as your punch
+      m.from = null;
       m.kicked = e.timeStamp; m.vx = dx * power; m.vy = dy * power;
       const pace = m.is.pace * m.k;
       m.goX = (dx < 0 ? -1 : 1) * pace; m.goY = (dy < 0 ? -1 : 1) * pace * 0.5; m.next = rand(3, 7);

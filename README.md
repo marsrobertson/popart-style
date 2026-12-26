@@ -22,7 +22,7 @@ The first command checks the file, says what is wrong in plain words, and copies
 | `protest.signText`, `spacing` | The words on the signs; animals per width (bigger = fewer). |
 | `protest.vary` | How much individuals of one kind differ: size (0.1 = ±10%), sign place, sign angle in degrees, stick place, step length. |
 | `protest.glove` | The boxing glove that replaces the mouse pointer over the animals: on or off, size in pixels. |
-| `protest.portals` | How often a portal opens, how long it takes to open and to let someone through, how big it gets, how far away it pulls animals in (`pullReach`, pixels) and how hard (`pullStrength`, 0 = no pull). |
+| `protest.portals` | How often a portal opens, how long it takes to open and to let someone through, how big it gets, how far away it pulls animals in (`pullReach`, pixels) and how fast (`pullStrength`, pixels per second, 0 = no pull). Everyone who comes that close goes in. |
 | `animals.*.pace`, `beat`, `bob`, `tilt` | Speed in pixels a second, step rhythm, up and down movement, sway in degrees (3 at most). |
 | `animals.*.sign` | Centre of the sign on a 112 × 85 drawing, its angle, where along the board the stick is nailed (`stick`: -1 left end, 1 right end), its colour, and `front`: over the ear or face, or behind the body. |
 | `animals.*.legs` | How far the feet swing, how far apart in rhythm the two legs are, and how wide it stands. |
