@@ -24,8 +24,8 @@
   "protest": {
     "signText": "BUY NOW",
     "spacing": 1.2,
-    "vary": { "size": 0.1, "signX": 3, "signY": 2, "signAngle": 6, "stick": 0.25, "step": 0.25 },
-    "glove": { "on": true, "size": 64 },
+    "vary": { "size": 0.1, "signX": 3, "signY": 2, "signAngle": 13, "stick": 0.55, "step": 0.25 },
+    "glove": { "on": true, "size": 64, "minPunch": 140 },
     "portals": { "everySeconds": [6.5, 11], "openSeconds": 0.68, "passSeconds": 4.5, "pullReach": 210, "pullStrength": 330, "size": [0.95, 1.5] },
     "animals": {
       "flamingo": {
@@ -35,16 +35,16 @@
       },
       "bear": {
         "on": true, "pace": 26, "beat": 3.6, "bob": 1.4, "tilt": 3,
-        "sign": { "x": 76, "y": 13, "angle": 9, "stick": -0.3, "front": true, "color": "#6FE3C1" },
+        "sign": { "x": 82, "y": 12, "angle": 9, "stick": -0.3, "front": true, "color": "#6FE3C1" },
         "legs": { "swing": 3.5, "offset": 3.1, "stance": -1 }
       },
       "octopus": {
         "on": true, "pace": 32, "beat": 1.9, "bob": 8, "tilt": 0,
-        "sign": { "x": 87, "y": 27, "angle": 15, "stick": -0.6, "front": true, "color": "#FF5FB0" }
+        "sign": { "x": 90, "y": 27, "angle": 15, "stick": -0.6, "front": true, "color": "#FF5FB0" }
       },
       "rabbit": {
         "on": true, "pace": 64, "beat": 4.5, "bob": 2.6, "tilt": 0,
-        "sign": { "x": 73, "y": 9, "angle": -7, "stick": 0.1, "front": true, "color": "#FFFFFF" },
+        "sign": { "x": 77, "y": 8, "angle": -7, "stick": 0.1, "front": true, "color": "#FFFFFF" },
         "legs": { "swing": 3, "offset": 3.1, "stance": 0 }
       },
       "phoenix": {

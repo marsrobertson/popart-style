@@ -36,6 +36,7 @@ need(num(P.portals.pullReach) && P.portals.pullReach >= 0 && num(P.portals.pullS
 need(P.portals.passSeconds >= 0.8, 'protest.portals.passSeconds: at least 0.8, the time one animal needs to get through');
 need(P.portals.everySeconds[0] > P.portals.openSeconds * 2 + P.portals.passSeconds, 'protest.portals.everySeconds: must be longer than one portal lasts');
 need(P.glove && num(P.glove.size) && P.glove.size >= 24 && P.glove.size <= 120, 'protest.glove.size: 24 to 120 pixels');
+need(num(P.glove.minPunch) && P.glove.minPunch >= 0 && P.glove.minPunch <= 620, 'protest.glove.minPunch: 0 to 620 pixels per second');
 need(Object.values(P.animals).some(a => a.on), 'protest.animals: switch at least one on');
 for (const [k, a] of Object.entries(P.animals)) {
   need(KINDS.includes(k), `protest.animals "${k}": the page has no drawing for it (it knows ${KINDS.join(', ')})`);
