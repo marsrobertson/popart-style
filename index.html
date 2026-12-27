@@ -379,6 +379,17 @@ small { color: var(--muted); font-size: 13px; }
 /* a portal: opens, swallows or releases someone, closes */
 .portal { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (max-width: 480px) { :root { --march: calc(clamp(92px, 17vh, 130px) + env(safe-area-inset-bottom, 0px)); } .marcher { width: 86px; } }
+/* the tab on the protest's upper right: puts the animals away, so the artwork and the shop get the room, and brings them back */
+:root.calm { --march: 0px; }
+.calm .march { display: none; }
+@media (max-width: 880px) { .calm .stage-inner { --art: max(230px, calc((100vh - 330px) * 210 / 297)); } } /* the whole artwork and Buy now on one screen */
+.march-tab {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--march) - 3px); z-index: 11; width: 48px; height: 36px; padding: 0;
+  display: grid; place-items: center; background: var(--pop); color: var(--ink); border: 3px solid var(--ink); border-radius: 0; cursor: pointer;
+}
+.calm .march-tab { bottom: 0; height: calc(36px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border-bottom: 0; }
+.march-tab svg { width: 20px; height: 12px; }
+.calm .march-tab svg { transform: scaleY(-1); }
 .foot { max-width: 1240px; margin: 36px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
 .foot a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
 .linkbtn:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
@@ -512,7 +523,9 @@ small { color: var(--muted); font-size: 13px; }
   </div>
 </main>
 <footer class="foot">Created by Marsita the Ultra &nbsp;·&nbsp; <a href="about.html" target="_blank" rel="noopener">About</a></footer>
+<button class="march-tab" id="march-tab" type="button" aria-expanded="true" aria-label="Animals" title="Hide the animals"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M3 3L10 9.5L17 3"/></svg></button>
 <div class="march" id="march" aria-hidden="true"></div>
+<script>try { if (localStorage.getItem('popart-mixer-animals') === 'off') document.documentElement.classList.add('calm'); } catch (e) { /* storage blocked */ }</script>
 
 <div class="modal" id="zoom" hidden>
   <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="zoom-title">
@@ -2531,8 +2544,18 @@ small { color: var(--muted); font-size: 13px; }
   }
   function arrive(who, size) { const m = join(who, undefined, undefined, size), hole = openHole(m, 'out'); place(m); return hole; }
 
+  // Put away or brought back with the tab. The choice is remembered; while away they stand still and cost nothing.
+  const calm = () => document.documentElement.classList.contains('calm');
+  function showTab() { $('march-tab').setAttribute('aria-expanded', String(!calm())); $('march-tab').title = calm() ? 'Show the animals' : 'Hide the animals'; }
+  $('march-tab').addEventListener('click', () => {
+    document.documentElement.classList.toggle('calm');
+    try { localStorage.setItem('popart-mixer-animals', calm() ? 'off' : 'on'); } catch (e) { /* storage blocked */ }
+    showTab(); fillMarch();
+  });
+  showTab();
+
   function walk(now) {
-    advance(Math.min(0.05, (now - last) / 1000));
+    if (!calm()) advance(Math.min(0.05, (now - last) / 1000));
     last = now;
     requestAnimationFrame(walk);
   }
@@ -2581,6 +2604,7 @@ small { color: var(--muted); font-size: 13px; }
     return m;
   }
   function fillMarch() {
+    if (calm()) return; // no size to fill; the tab calls this again
     const box = $('march'), wide = box.clientWidth, high = box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom);
     if (fillMarch.wide === wide && Math.abs(fillMarch.high - high) < 2) return;
     fillMarch.wide = wide; fillMarch.high = high;
